@@ -1331,19 +1331,17 @@
         const mockDatabase = [
             {
                 resi: 'YT7654587769661',
-                do: '12D1/26 K',
-                po: '12D1/26 K',
-                marking: '-',
+                do: '11N8/26 K',
+                po: '11N8/26 K',
+                marking: '126/EINSTEIN',
                 nama: '',
                 status: 'Proses Sortir di Gudang (Sortir)',
                 statusColor: 'bg-amber-100 text-amber-800 border border-amber-300/60',
                 step: 2,
-                overrideLive: true,
-                ket: 'ISI TGL 01/12/2026 - PROSES SORTIR DI GUDANG',
+                ket: 'ISI TGL 07/11/2026 - PERKIRAAN TIBA 14/12/2026',
                 logs: [
-                    { time: '01 Des 2026, 13:30 WIB', desc: 'Update: Status [Sortir] - Paket sedang dalam proses sortir di gudang.' },
-                    { time: '30 Nov 2026, 15:20 WIB', desc: 'Update: Status [Received] - Paket telah diterima di gudang.' },
-                    { time: '29 Nov 2026, 10:15 WIB', desc: 'Paket terdaftar di sistem Lokette (DO: 12D1/26 K, Marking: -)' }
+                    { time: '23 Nov 2026, 16:42 WIB', desc: 'Update: Status [Batam / Sortir] - ISI TGL 07/11/2026 - PERKIRAAN TIBA 14/12/2026' },
+                    { time: '09 Nov 2026, 15:56 WIB', desc: 'Paket terdaftar di sistem Lokette (DO: 11N8/26 K, Marking: 126/EINSTEIN)' }
                 ]
             },
             {
@@ -1939,13 +1937,7 @@
                         const result = JSON.parse(responseText);
                         if (result.status === 200 && Array.isArray(result.data) && result.data.length > 0) {
                             const liveData = transformGesData(result.data[0], result.data);
-                            const customOverride = mockDatabase.find(item =>
-                                item.overrideLive &&
-                                item.resi &&
-                                item.resi.replace(/[^A-Za-z0-9]/g, '').toUpperCase() === cleanResi &&
-                                liveData.step <= (item.step || 2)
-                            );
-                            renderResult(customOverride || liveData);
+                            renderResult(liveData);
                             return;
                         }
                     } catch (parseErr) {
