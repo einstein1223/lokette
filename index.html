@@ -1338,6 +1338,7 @@
                 status: 'Proses Sortir di Gudang (Sortir)',
                 statusColor: 'bg-amber-100 text-amber-800 border border-amber-300/60',
                 step: 2,
+                overrideLive: true,
                 ket: 'ISI TGL 01/12/2026 - PROSES SORTIR DI GUDANG',
                 logs: [
                     { time: '01 Des 2026, 13:30 WIB', desc: 'Update: Status [Sortir] - Paket sedang dalam proses sortir di gudang.' },
@@ -1813,7 +1814,11 @@
                 step = 3;
                 statusLabel = 'Dalam Pengiriman (Shipping)';
                 statusColor = 'bg-blue-100 text-blue-700';
-            } else if (upperStatus.includes('RECEIVED') || upperStatus.includes('GUDANG') || upperStatus.includes('SORTIR') || upperStatus.includes('WAREHOUSE')) {
+            } else if (upperStatus.includes('SORTIR')) {
+                step = 2;
+                statusLabel = 'Proses Sortir di Gudang (Sortir)';
+                statusColor = 'bg-amber-100 text-amber-800';
+            } else if (upperStatus.includes('RECEIVED') || upperStatus.includes('GUDANG') || upperStatus.includes('WAREHOUSE')) {
                 step = 2;
                 statusLabel = 'Diterima di Gudang (Received)';
                 statusColor = 'bg-amber-100 text-amber-800';
@@ -1934,7 +1939,13 @@
                         const result = JSON.parse(responseText);
                         if (result.status === 200 && Array.isArray(result.data) && result.data.length > 0) {
                             const liveData = transformGesData(result.data[0], result.data);
-                            renderResult(liveData);
+                            const customOverride = mockDatabase.find(item =>
+                                item.overrideLive &&
+                                item.resi &&
+                                item.resi.replace(/[^A-Za-z0-9]/g, '').toUpperCase() === cleanResi &&
+                                liveData.step <= (item.step || 2)
+                            );
+                            renderResult(customOverride || liveData);
                             return;
                         }
                     } catch (parseErr) {
