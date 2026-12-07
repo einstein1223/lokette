@@ -1,44 +1,115 @@
 /**
- * GOOGLE APPS SCRIPT — AUTO SAVE FORM LOKETTE KE GOOGLE SPREADSHEET & GOOGLE DRIVE
+ * GOOGLE APPS SCRIPT — DATABASE FORM PO & BATCH PO LOKETTE
  *
- * Cara Pasang (1 kali saja, 2 menit):
- * 1. Buka Google Spreadsheet tujuan Anda.
- * 2. Klik menu: Extensions (Ekstensi) -> Apps Script.
- * 3. Hapus semua kode bawaan, lalu copy-paste seluruh kode di file ini.
- * 4. Klik "Deploy" -> "New deployment" -> Pilih tipe "Web app".
- *    - Execute as: Me (email Anda)
- *    - Who has access: Anyone (Siapa saja)
- * 5. Klik Deploy, izinkan akses (Authorize), lalu salin "Web app URL" (berakhiran /exec).
- * 6. Masuk ke Vercel Dashboard project Lokette -> Settings -> Environment Variables:
- *    - Name : GOOGLE_SHEET_WEBHOOK_URL
- *    - Value: (paste Web app URL tadi)
- *    Lalu Redeploy Vercel.
+ * Mendukung:
+ * 1. Auto-save Form PO (Sheet1) + Upload Bukti Transfer ke Google Drive
+ * 2. Database Batch PO (Tab "BatchPO") untuk Mode Admin (klik logo 3x)
  */
 
 const DRIVE_FOLDER_NAME = 'Bukti Transfer PO Lokette';
+const BATCH_SHEET_NAME = 'BatchPO';
+
+const DEFAULT_BATCH_PO = [
+  { id: 1, title: 'Doll BTS', category: 'K-Pop Collectibles', status: 'On Going', desc: 'Koleksi boneka merchandise official BTS. Batch pre-order sedang berjalan (Display Only).' },
+  { id: 2, title: 'Doll Clothes', category: 'Doll Outfit', status: 'On Going', desc: 'Set pakaian dan aksesoris boneka lucu berbagai ukuran. Batch pre-order sedang berjalan (Display Only).' },
+  { id: 3, title: 'Jeans Languid Park', category: 'Streetwear Denim', status: 'On Going', desc: 'Koleksi denim jeans original Languid Park. Batch pre-order sedang berjalan (Display Only).' },
+  { id: 4, title: 'Shirt Languid Park', category: 'Fashion Apparel', status: 'On Going', desc: 'Koleksi kemeja trendi Languid Park. Batch pre-order sedang berjalan (Display Only).' },
+  { id: 5, title: 'Backpack Norvincy', category: 'Bags & Essentials', status: 'On Going', desc: 'Tas ransel fungsional dan stylish dari brand Norvincy. Batch pre-order sedang berjalan (Display Only).' }
+];
+
+function getOrCreateBatchSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(BATCH_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(BATCH_SHEET_NAME);
+    sheet.appendRow(['id', 'title', 'category', 'status', 'desc']);
+    sheet.getRange(1, 1, 1, 5).setFontWeight('bold');
+    DEFAULT_BATCH_PO.forEach(item => {
+      sheet.appendRow([item.id, item.title, item.category, item.status, item.desc]);
+    });
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : '';
+    if (action === 'get_batch_po') {
+      const sheet = getOrCreateBatchSheet();
+      const rows = sheet.getDataRange().getValues();
+      const data = [];
+      for (let i = 1; i < rows.length; i++) {
+        if (!rows[i][1]) continue;
+        data.push({
+          id: Number(rows[i][0]) || i,
+          title: String(rows[i][1] || ''),
+          category: String(rows[i][2] || 'Pre-Order'),
+          status: String(rows[i][3] || 'On Going'),
+          desc: String(rows[i][4] || '')
+        });
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'success', data: data }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok', message: 'Lokette API Active' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
 
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
+
+    // 1. Tambah Batch PO dari Mode Admin
+    if (data.action === 'add_batch_po') {
+      const sheet = getOrCreateBatchSheet();
+      const newId = data.id || Date.now();
+      sheet.insertRowAfter(1);
+      sheet.getRange(2, 1, 1, 5).setValues([[
+        newId,
+        data.title || '',
+        data.category || 'Pre-Order',
+        data.status || 'On Going',
+        data.desc || 'Batch pre-order sedang berjalan (Display Only).'
+      ]]);
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'success', id: newId }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 2. Hapus Batch PO dari Mode Admin
+    if (data.action === 'delete_batch_po') {
+      const sheet = getOrCreateBatchSheet();
+      const rows = sheet.getDataRange().getValues();
+      for (let i = rows.length - 1; i >= 1; i--) {
+        if (String(rows[i][0]) === String(data.id)) {
+          sheet.deleteRow(i + 1);
+          break;
+        }
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'success' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 3. Simpan Form PO Customer
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheets()[0];
 
-    // Buat header otomatis jika baris pertama masih kosong
     if (sheet.getLastRow() === 0) {
       sheet.appendRow([
-        'Timestamp',
-        'Nama',
-        '@ Username Twitter',
-        'No. HP',
-        'PINK BAMBI BAG',
-        'Pembayaran Via',
-        'Link Bukti Transfer',
-        'Status'
+        'Timestamp', 'Nama', '@ Username Twitter', 'No. HP',
+        'PINK BAMBI BAG', 'Pembayaran Via', 'Link Bukti Transfer', 'Status'
       ]);
       sheet.getRange(1, 1, 1, 8).setFontWeight('bold');
     }
 
-    // Simpan file bukti transfer ke Google Drive
     let fileUrl = '-';
     if (data.buktiBase64) {
       const folderIter = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
@@ -57,10 +128,8 @@ function doPost(e) {
       fileUrl = file.getUrl();
     }
 
-    // Format waktu WIB
     const nowWib = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');
 
-    // Tambahkan baris baru ke Spreadsheet
     sheet.appendRow([
       nowWib,
       data.nama || '',

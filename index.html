@@ -1158,6 +1158,7 @@
             
             if (validPins.includes(pin)) {
                 localStorage.setItem('lokette_admin_auth', 'true');
+                localStorage.setItem('lokette_admin_pin', pin);
                 closeAdminLoginModal();
                 renderBatchPO();
                 showToast('Login Admin berhasil!');
@@ -1172,6 +1173,7 @@
 
         function handleAdminLogout() {
             localStorage.removeItem('lokette_admin_auth');
+            localStorage.removeItem('lokette_admin_pin');
             renderBatchPO();
             showToast('Mode Admin telah dinonaktifkan.');
         }
@@ -1198,7 +1200,7 @@
             if (fDesc) fDesc.value = '';
         }
 
-        function handleAddPo(e) {
+        async function handleAddPo(e) {
             e.preventDefault();
             const fTitle = document.getElementById('newPoTitle');
             const fCat = document.getElementById('newPoCategory');
@@ -1226,10 +1228,27 @@
             saveStoredPO(currentList);
             closeAddPoModal();
             renderBatchPO();
-            showToast(`Batch PO "${title}" berhasil ditambahkan!`);
+            showToast(`Batch PO "${title}" sedang disimpan...`);
+
+            try {
+                const pin = localStorage.getItem('lokette_admin_pin') || '';
+                const resp = await fetch('api/batch-po', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'add', pin, ...newItem })
+                });
+                const resJson = await resp.json().catch(() => ({}));
+                if (resJson && resJson.savedToDb) {
+                    showToast(`Batch PO "${title}" tersimpan ke database!`);
+                } else {
+                    showToast(`Batch PO "${title}" ditambahkan!`);
+                }
+            } catch (_) {
+                showToast(`Batch PO "${title}" ditambahkan!`);
+            }
         }
 
-        function deleteBatchPo(id) {
+        async function deleteBatchPo(id) {
             if (!isAdminLoggedIn()) return;
             const currentList = getStoredPO();
             const item = currentList.find(p => p.id === id);
@@ -1240,7 +1259,28 @@
                 saveStoredPO(updatedList);
                 renderBatchPO();
                 showToast(`Batch PO "${itemName}" berhasil dihapus.`);
+
+                try {
+                    const pin = localStorage.getItem('lokette_admin_pin') || '';
+                    await fetch('api/batch-po', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'delete', pin, id })
+                    });
+                } catch (_) {}
             }
+        }
+
+        async function loadBatchPoFromDb() {
+            try {
+                const resp = await fetch('api/batch-po');
+                if (!resp.ok) return;
+                const json = await resp.json().catch(() => null);
+                if (json && json.source === 'db' && Array.isArray(json.data) && json.data.length > 0) {
+                    saveStoredPO(json.data);
+                    renderBatchPO();
+                }
+            } catch (_) {}
         }
 
         function renderBatchPO() {
@@ -1347,6 +1387,7 @@
 
         // Inisialisasi awal render Batch PO, URL Admin & URL Resi
         renderBatchPO();
+        loadBatchPoFromDb();
         checkUrlForAdmin();
         checkUrlForResi();
 
