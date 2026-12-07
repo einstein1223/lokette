@@ -1,7 +1,7 @@
 // Vercel Serverless Function: Proxy Lacak Resi Live Lokette (Google Spreadsheet + Live Tracking)
 // Digunakan secara otomatis saat di-deploy ke Vercel
 
-const RESI_SHEET_ID = process.env.RESI_SHEET_ID || '1Gqnret97UupmQ_DeCfjS34OW_0ucHFpeD6z2IlrNYjE';
+const RESI_SHEET_ID = process.env.RESI_SHEET_ID || '1LA-ecDAWg2-jOnnK7w1rQqLzRHXhvuHEPyy8ZfwKjDM';
 const RESI_SHEET_GID = process.env.RESI_SHEET_GID || '0';
 
 let tokenCache = {
