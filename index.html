@@ -1995,6 +1995,10 @@
                 step = 4;
                 statusLabel = 'Terkirim / Selesai (Delivered)';
                 statusColor = 'bg-emerald-100 text-emerald-800';
+            } else if (upperStatus.includes('SUDAH SAMPAI') || upperStatus === 'SAMPAI') {
+                step = 3;
+                statusLabel = rawStatus;
+                statusColor = 'bg-teal-100 text-teal-800';
             } else if (upperStatus.includes('TRANSIT') || upperStatus.includes('DELIVERY') || upperStatus.includes('KURIR') || upperStatus.includes('OTW') || upperStatus.includes('JALAN') || upperStatus.includes('FLIGHT')) {
                 step = 3;
                 statusLabel = 'Dalam Pengiriman (Shipping)';

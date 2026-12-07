@@ -43,7 +43,10 @@ function mapSheetStatus(statusPengiriman, statusPaket) {
     if (sp.includes('BELUM LOAD')) {
         return 'Belum Load';
     }
-    if (sp.includes('SAMPAI') || sp.includes('PERJALANAN') || sp.includes('SHIPPING') || sp.includes('TRANSIT')) {
+    if (sp.includes('SAMPAI')) {
+        return sk.includes('BELUM TERKIRIM') ? 'Sudah Sampai (Belum Terkirim)' : 'Sudah Sampai';
+    }
+    if (sp.includes('PERJALANAN') || sp.includes('SHIPPING') || sp.includes('TRANSIT')) {
         return 'Dalam Perjalanan';
     }
     return statusPengiriman || 'Dalam Perjalanan';
@@ -52,11 +55,14 @@ function mapSheetStatus(statusPengiriman, statusPaket) {
 async function lookupResiInSheet(cleanResi) {
     if (!RESI_SHEET_ID) return null;
     try {
-        const url = `https://docs.google.com/spreadsheets/d/${RESI_SHEET_ID}/export?format=csv&gid=${RESI_SHEET_GID}`;
+        const url = `https://docs.google.com/spreadsheets/d/${RESI_SHEET_ID}/export?format=csv&gid=${RESI_SHEET_GID}&_t=${Date.now()}`;
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 5000);
         const resp = await fetch(url, {
-            headers: { 'User-Agent': 'Mozilla/5.0' },
+            headers: {
+                'User-Agent': 'Mozilla/5.0',
+                'Cache-Control': 'no-cache'
+            },
             signal: controller.signal
         });
         clearTimeout(timeout);
