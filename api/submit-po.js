@@ -33,7 +33,7 @@ export default async function handler(req, res) {
             });
         }
 
-        const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbwRw-zrflDxNtLliRamb54teItqJ_kME78mHDfM2vmlNHZ00VetayvWw5JQ4f1s4z4_/exec';
+        const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbxiwQoP8KSzAho67OfFPhvRBDNTNIX7J5jhlj40a-YGM7rPPSMrYDvMnxUvRjRiyqrW/exec';
         const submittedAt = new Date().toISOString();
 
         if (!webhookUrl) {
