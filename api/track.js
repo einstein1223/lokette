@@ -72,9 +72,9 @@ async function lookupResiInSheet(cleanResi) {
         let colMap = {};
 
         for (let i = 0; i < Math.min(lines.length, 20); i++) {
-            const cols = parseCsvLine(lines[i]).map(c => c.toLowerCase());
-            const resiCol = cols.findIndex(c => c.includes('nomor resi') || c === 'resi' || c === 'no resi');
-            if (resiCol !== -1) {
+            const cols = parseCsvLine(lines[i]).map(c => c.toLowerCase().trim());
+            const resiCol = cols.findIndex(c => c === 'nomor resi' || c === 'resi' || c === 'no resi' || c === 'no. resi');
+            if (resiCol !== -1 && cols.some(c => c.includes('status'))) {
                 headerIdx = i;
                 colMap = {
                     resi: resiCol,
