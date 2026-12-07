@@ -41,7 +41,7 @@ function mapSheetStatus(statusPengiriman, statusPaket) {
         return 'Delivered';
     }
     if (sp.includes('BELUM LOAD')) {
-        return 'Order PO';
+        return 'Belum Load';
     }
     if (sp.includes('SAMPAI') || sp.includes('PERJALANAN') || sp.includes('SHIPPING') || sp.includes('TRANSIT')) {
         return 'Dalam Perjalanan';

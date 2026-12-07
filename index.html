@@ -1507,12 +1507,12 @@
                 po: '12D5/26 K',
                 marking: '-',
                 nama: '',
-                status: 'Dalam Pengiriman (Shipping)',
-                statusColor: 'bg-blue-100 text-blue-700',
-                step: 3,
+                status: 'Belum Load',
+                statusColor: 'bg-rose-100 text-rose-700',
+                step: 1,
                 ket: 'ISI TGL 05/12/2026 - MENUNGGU PROSES MUAT (BELUM LOAD)',
                 logs: [
-                    { time: '07 Des 2026, 09:30 WIB', desc: 'Update: Status [Received] - ISI TGL 05/12/2026 - MENUNGGU PROSES MUAT (BELUM LOAD)' },
+                    { time: '07 Des 2026, 09:30 WIB', desc: 'Update: Status [Belum Load] - ISI TGL 05/12/2026 - MENUNGGU PROSES MUAT (BELUM LOAD)' },
                     { time: '05 Des 2026, 14:20 WIB', desc: 'Paket terdaftar di sistem Lokette (DO: 12D5/26 K, Marking: -)' }
                 ]
             },
@@ -2007,6 +2007,10 @@
                 step = 3;
                 statusLabel = 'Dalam Pengiriman (Shipping)';
                 statusColor = 'bg-blue-100 text-blue-700';
+            } else if (upperStatus.includes('BELUM LOAD')) {
+                step = 1;
+                statusLabel = 'Belum Load';
+                statusColor = 'bg-rose-100 text-rose-700';
             } else if (upperStatus.includes('ORDER') || upperStatus.includes('PENDING') || upperStatus.includes('BOOKED')) {
                 step = 1;
                 statusLabel = 'Pesanan Terdaftar (Order PO)';
