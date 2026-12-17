@@ -10,7 +10,7 @@ const DRIVE_FOLDER_NAME = 'Bukti Transfer PO Lokette';
 const BATCH_SHEET_NAME = 'BatchPO';
 
 const DEFAULT_BATCH_PO = [
-  { id: 5, title: 'Backpack Norvincy', category: 'Bags & Essentials', status: 'Dalam Pengantaran ke Customer', desc: 'Tas ransel fungsional dan stylish dari brand Norvincy. Paket sedang dalam pengantaran ke customer.' },
+  { id: 5, title: 'Backpack Norvincy', category: 'Bags & Essentials', status: 'Out of Delivery', desc: 'Tas ransel fungsional dan stylish dari brand Norvincy. Paket sedang dalam pengantaran ke customer.' },
   { id: 6, title: 'Tas 2 in 1', category: 'Bags & Essentials', status: 'On Going', desc: 'Tas 2 in 1 multifungsi dan stylish. Batch pre-order sedang berjalan (Display Only).' },
   { id: 7, title: 'Bambi Bag', category: 'Bags & Essentials', status: 'On Going', desc: 'Tas Bambi Bag edisi spesial pre-order. Batch pre-order sedang berjalan (Display Only).' },
   { id: 8, title: 'Bambi Keychain', category: 'Accessories', status: 'On Going', desc: 'Gantungan kunci Bambi Keychain lucu. Batch pre-order sedang berjalan (Display Only).' },
