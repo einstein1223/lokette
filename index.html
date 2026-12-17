@@ -1035,16 +1035,23 @@
         // =========================================================
         // MANAJEMEN BATCH PO & LOGIN ADMIN (PERSISTENSI LOCALSTORAGE)
         // =========================================================
+        const BATCH_PO_VERSION = 'v2_20261217';
         const initialDefaultPO = [
-            { id: 1, title: 'Doll BTS', category: 'K-Pop Collectibles', status: 'On Going', desc: 'Koleksi boneka merchandise official BTS. Batch pre-order sedang berjalan (Display Only).' },
-            { id: 2, title: 'Doll Clothes', category: 'Doll Outfit', status: 'On Going', desc: 'Set pakaian dan aksesoris boneka lucu berbagai ukuran. Batch pre-order sedang berjalan (Display Only).' },
-            { id: 3, title: 'Jeans Languid Park', category: 'Streetwear Denim', status: 'On Going', desc: 'Koleksi denim jeans original Languid Park. Batch pre-order sedang berjalan (Display Only).' },
-            { id: 4, title: 'Shirt Languid Park', category: 'Fashion Apparel', status: 'On Going', desc: 'Koleksi kemeja trendi Languid Park. Batch pre-order sedang berjalan (Display Only).' },
-            { id: 5, title: 'Backpack Norvincy', category: 'Bags & Essentials', status: 'On Going', desc: 'Tas ransel fungsional dan stylish dari brand Norvincy. Batch pre-order sedang berjalan (Display Only).' }
+            { id: 5, title: 'Backpack Norvincy', category: 'Bags & Essentials', status: 'Dalam Pengantaran ke Customer', desc: 'Tas ransel fungsional dan stylish dari brand Norvincy. Paket sedang dalam pengantaran ke customer.' },
+            { id: 6, title: 'Tas 2 in 1', category: 'Bags & Essentials', status: 'On Going', desc: 'Tas 2 in 1 multifungsi dan stylish. Batch pre-order sedang berjalan (Display Only).' },
+            { id: 7, title: 'Bambi Bag', category: 'Bags & Essentials', status: 'On Going', desc: 'Tas Bambi Bag edisi spesial pre-order. Batch pre-order sedang berjalan (Display Only).' },
+            { id: 8, title: 'Bambi Keychain', category: 'Accessories', status: 'On Going', desc: 'Gantungan kunci Bambi Keychain lucu. Batch pre-order sedang berjalan (Display Only).' },
+            { id: 9, title: 'Case Phone', category: 'Accessories', status: 'On Going', desc: 'Koleksi casing handphone estetik. Batch pre-order sedang berjalan (Display Only).' }
         ];
 
         function getStoredPO() {
             try {
+                const ver = localStorage.getItem('lokette_batch_po_version');
+                if (ver !== BATCH_PO_VERSION) {
+                    localStorage.setItem('lokette_batch_po_version', BATCH_PO_VERSION);
+                    localStorage.setItem('lokette_batch_po_data', JSON.stringify(initialDefaultPO));
+                    return [...initialDefaultPO];
+                }
                 const stored = localStorage.getItem('lokette_batch_po_data');
                 if (stored) {
                     const parsed = JSON.parse(stored);
@@ -1322,14 +1329,19 @@
                         </button>
                     ` : '';
 
+                    const statusText = item.status || 'On Going';
+                    const isShippingStatus = statusText.toLowerCase().includes('pengantaran') || statusText.toLowerCase().includes('pengiriman');
+                    const statusBadgeClass = isShippingStatus ? 'text-blue-700 bg-blue-100' : 'text-emerald-700 bg-emerald-100';
+                    const statusDotClass = isShippingStatus ? 'bg-blue-500' : 'bg-emerald-500';
+
                     return `
                         <div class="reveal-on-scroll is-visible bg-cream-card/95 rounded-2xl p-4 sm:p-5 shadow-soft border border-white flex flex-col justify-between transition-bounce hover:-translate-y-1 ${spanClass}">
                             <div>
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[11px] font-extrabold bg-coral/15 text-coral px-2.5 py-0.5 rounded-full">${item.category}</span>
-                                    <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                        On Going
+                                    <span class="text-[11px] font-extrabold ${statusBadgeClass} px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full ${statusDotClass} animate-pulse"></span>
+                                        ${statusText}
                                     </span>
                                 </div>
                                 <h3 class="font-extrabold text-charcoal text-[15.5px] sm:text-base mt-2.5">${item.title}</h3>
@@ -1358,12 +1370,18 @@
                         <span class="text-[10px] font-bold text-charcoal/60 bg-cream-input px-2.5 py-1 rounded-full">Display Only</span>
                     `;
 
+                    const statusText = item.status || 'On Going';
+                    const isShippingStatus = statusText.toLowerCase().includes('pengantaran') || statusText.toLowerCase().includes('pengiriman');
+                    const modalBadge = isShippingStatus
+                        ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">🔵 ${statusText}</span>`
+                        : `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">🟢 ${statusText}</span>`;
+
                     return `
                         <div class="bg-white/95 border border-cream-field rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
                             <div>
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
                                     <h4 class="font-extrabold text-sm text-charcoal">${item.title}</h4>
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">🟢 On Going</span>
+                                    ${modalBadge}
                                 </div>
                                 <p class="text-[11px] font-semibold text-charcoal/65 mt-0.5">${item.category} • Pre-Order</p>
                             </div>

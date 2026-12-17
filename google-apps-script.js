@@ -10,11 +10,11 @@ const DRIVE_FOLDER_NAME = 'Bukti Transfer PO Lokette';
 const BATCH_SHEET_NAME = 'BatchPO';
 
 const DEFAULT_BATCH_PO = [
-  { id: 1, title: 'Doll BTS', category: 'K-Pop Collectibles', status: 'On Going', desc: 'Koleksi boneka merchandise official BTS. Batch pre-order sedang berjalan (Display Only).' },
-  { id: 2, title: 'Doll Clothes', category: 'Doll Outfit', status: 'On Going', desc: 'Set pakaian dan aksesoris boneka lucu berbagai ukuran. Batch pre-order sedang berjalan (Display Only).' },
-  { id: 3, title: 'Jeans Languid Park', category: 'Streetwear Denim', status: 'On Going', desc: 'Koleksi denim jeans original Languid Park. Batch pre-order sedang berjalan (Display Only).' },
-  { id: 4, title: 'Shirt Languid Park', category: 'Fashion Apparel', status: 'On Going', desc: 'Koleksi kemeja trendi Languid Park. Batch pre-order sedang berjalan (Display Only).' },
-  { id: 5, title: 'Backpack Norvincy', category: 'Bags & Essentials', status: 'On Going', desc: 'Tas ransel fungsional dan stylish dari brand Norvincy. Batch pre-order sedang berjalan (Display Only).' }
+  { id: 5, title: 'Backpack Norvincy', category: 'Bags & Essentials', status: 'Dalam Pengantaran ke Customer', desc: 'Tas ransel fungsional dan stylish dari brand Norvincy. Paket sedang dalam pengantaran ke customer.' },
+  { id: 6, title: 'Tas 2 in 1', category: 'Bags & Essentials', status: 'On Going', desc: 'Tas 2 in 1 multifungsi dan stylish. Batch pre-order sedang berjalan (Display Only).' },
+  { id: 7, title: 'Bambi Bag', category: 'Bags & Essentials', status: 'On Going', desc: 'Tas Bambi Bag edisi spesial pre-order. Batch pre-order sedang berjalan (Display Only).' },
+  { id: 8, title: 'Bambi Keychain', category: 'Accessories', status: 'On Going', desc: 'Gantungan kunci Bambi Keychain lucu. Batch pre-order sedang berjalan (Display Only).' },
+  { id: 9, title: 'Case Phone', category: 'Accessories', status: 'On Going', desc: 'Koleksi casing handphone estetik. Batch pre-order sedang berjalan (Display Only).' }
 ];
 
 function getOrCreateBatchSheet() {
