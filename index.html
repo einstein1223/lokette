@@ -642,34 +642,21 @@
                         <span class="w-[3.5px] h-5 bg-coral rounded-full"></span>
                         <h2 class="text-coral font-extrabold text-[17px] sm:text-xl tracking-tight">Cek Kurs &amp; Kalkulator Rate PO</h2>
                     </div>
-                    <button type="button" onclick="fetchLiveRates(true)" class="text-xs font-extrabold text-coral bg-cream-card hover:bg-coral hover:text-white px-3 py-1.5 rounded-full shadow-soft border border-coral/20 transition-colors cursor-pointer flex items-center gap-1.5">
-                        <span>🔄</span>
-                        <span>Refresh Kurs Live</span>
-                    </button>
                 </div>
 
                 <div class="bg-cream-card rounded-3xl p-4 sm:p-6 shadow-card border border-white space-y-4">
-                    <!-- Ringkasan Kurs Pasar Live -->
+                    <!-- Ringkasan Kurs Lokette & Info Ongkir -->
                     <div class="bg-cream-field rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
-                            <p class="text-[11px] font-extrabold text-coral uppercase tracking-wider">Kurs Pasar Real-Time</p>
-                            <p id="liveRateDisplay" class="text-base sm:text-lg font-extrabold text-charcoal mt-0.5">1 CNY ≈ Rp -</p>
-                            <p id="liveRateUpdated" class="text-[11px] font-semibold text-charcoal/60">Memuat kurs pasar...</p>
+                            <p class="text-[11px] font-extrabold text-coral uppercase tracking-wider">Kurs Resmi Lokette</p>
+                            <p id="loketteRateDisplay" class="text-base sm:text-lg font-extrabold text-charcoal mt-0.5">1 CNY = Rp 2.810</p>
+                            <p class="text-[11px] font-semibold text-charcoal/70 mt-0.5">📦 Ongkir: <strong class="text-coral">Rp 40.000 / 2 kg</strong> (1 kg – 1,5 kg tetap terhitung 2 kg)</p>
                         </div>
                         <div class="flex flex-wrap gap-1.5">
-                            <button type="button" onclick="applyMarketRate()" class="text-[11px] font-extrabold bg-white hover:bg-sunny text-charcoal px-3 py-1.5 rounded-xl shadow-2xs transition-colors cursor-pointer">
-                                Pakai Kurs Pasar
-                            </button>
-                            <button type="button" onclick="applyLoketteDefaultRate()" class="text-[11px] font-extrabold bg-coral/15 hover:bg-coral hover:text-white text-coral px-3 py-1.5 rounded-xl transition-colors cursor-pointer">
-                                Rate Lokette (2.810)
+                            <button type="button" onclick="applyLoketteDefaultRate()" class="text-[11px] font-extrabold bg-coral/15 hover:bg-coral hover:text-white text-coral px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer">
+                                Reset Rate Lokette
                             </button>
                         </div>
-                    </div>
-
-                    <!-- Info Ongkir -->
-                    <div class="bg-sunny/25 border border-sunny/60 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-charcoal">
-                        <span>📦 Hitungan Ongkir Lokette: <strong class="text-coral">Rp 40.000 / 2 kg</strong> (Rp 20.000 / kg)</span>
-                        <span class="text-[11px] text-charcoal/70">Kurs CNY Lokette: <strong>Rp 2.810</strong></span>
                     </div>
 
                     <!-- Form Input Kalkulator -->
@@ -2390,16 +2377,8 @@
         }
 
         // =========================================================
-        // CEK KURS REAL-TIME & KALKULATOR RATE PO
+        // KURS LOKETTE & KALKULATOR RATE PO
         // =========================================================
-        const FALLBACK_MARKET_RATES = {
-            CNY: 2250,
-            USD: 16200,
-            KRW: 11.2,
-            JPY: 105,
-            SGD: 12000,
-            MYR: 3650
-        };
         const LOKETTE_DEFAULT_RATES = {
             CNY: 2810,
             USD: 16800,
@@ -2408,72 +2387,40 @@
             SGD: 12600,
             MYR: 3900
         };
-        const ONGKIR_PER_KG = 20000; // Rp 40.000 / 2 kg
-        let liveMarketRates = { ...FALLBACK_MARKET_RATES };
+        const ONGKIR_PER_2KG = 40000; // Rp 40.000 per 2 kg (1 kg / 1.5 kg tetap terhitung 2 kg)
 
         function formatRupiah(num) {
             return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
         }
 
-        async function fetchLiveRates(showFeedback = false) {
-            const updatedEl = document.getElementById('liveRateUpdated');
-            if (updatedEl) updatedEl.textContent = 'Mengambil kurs pasar terbaru...';
-            try {
-                const resp = await fetch('https://open.er-api.com/v6/latest/IDR');
-                if (resp.ok) {
-                    const data = await resp.json();
-                    if (data && data.result === 'success' && data.rates) {
-                        Object.keys(FALLBACK_MARKET_RATES).forEach(curr => {
-                            if (data.rates[curr] && data.rates[curr] > 0) {
-                                liveMarketRates[curr] = +(1 / data.rates[curr]).toFixed(2);
-                            }
-                        });
-                        if (updatedEl) {
-                            const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-                            updatedEl.textContent = `Sumber: Kurs Pasar Live (Update ${nowStr} WIB)`;
-                        }
-                        updateLiveRateBanner();
-                        if (showFeedback) showToast('Kurs pasar live berhasil diperbarui!');
-                        return;
-                    }
-                }
-            } catch (_) {}
-            if (updatedEl) updatedEl.textContent = 'Menggunakan kurs referensi cadangan (offline)';
-            updateLiveRateBanner();
-            if (showFeedback) showToast('Gagal mengambil kurs live, memakai kurs referensi.');
-        }
-
-        function updateLiveRateBanner() {
+        function updateLoketteRateBanner() {
             const curr = document.getElementById('kursCurrency')?.value || 'CNY';
-            const rate = liveMarketRates[curr] || FALLBACK_MARKET_RATES[curr];
-            const displayEl = document.getElementById('liveRateDisplay');
+            const rate = LOKETTE_DEFAULT_RATES[curr] || 2810;
+            const displayEl = document.getElementById('loketteRateDisplay');
             if (displayEl) {
-                const formatted = curr === 'KRW' ? rate.toLocaleString('id-ID', { maximumFractionDigits: 2 }) : Math.round(rate).toLocaleString('id-ID');
-                displayEl.textContent = `1 ${curr} ≈ Rp ${formatted}`;
+                displayEl.textContent = `1 ${curr} = Rp ${rate.toLocaleString('id-ID')}`;
             }
         }
 
         function onCurrencyChange() {
             const curr = document.getElementById('kursCurrency').value;
             document.getElementById('kursCurrCode').textContent = curr;
-            document.getElementById('kursRateInput').value = LOKETTE_DEFAULT_RATES[curr] || Math.round(liveMarketRates[curr]);
-            updateLiveRateBanner();
+            document.getElementById('kursRateInput').value = LOKETTE_DEFAULT_RATES[curr] || 2810;
+            updateLoketteRateBanner();
             calculateKurs();
-        }
-
-        function applyMarketRate() {
-            const curr = document.getElementById('kursCurrency').value;
-            const rate = liveMarketRates[curr] || FALLBACK_MARKET_RATES[curr];
-            document.getElementById('kursRateInput').value = curr === 'KRW' ? rate : Math.round(rate);
-            calculateKurs();
-            showToast(`Menggunakan kurs pasar ${curr}`);
         }
 
         function applyLoketteDefaultRate() {
             const curr = document.getElementById('kursCurrency').value;
             document.getElementById('kursRateInput').value = LOKETTE_DEFAULT_RATES[curr] || 2810;
+            updateLoketteRateBanner();
             calculateKurs();
             showToast(`Rate Lokette (${curr}) diterapkan`);
+        }
+
+        function getBilledWeightKg(weight) {
+            if (!weight || weight <= 0) return 0;
+            return Math.ceil(weight / 2) * 2;
         }
 
         function calculateKurs() {
@@ -2484,7 +2431,8 @@
             const fee = parseFloat(document.getElementById('kursFee')?.value) || 0;
 
             const subtotal = amount * rate * qty;
-            const ongkir = weight * ONGKIR_PER_KG;
+            const billedWeight = getBilledWeightKg(weight);
+            const ongkir = billedWeight > 0 ? (billedWeight / 2) * ONGKIR_PER_2KG : 0;
             const total = subtotal + ongkir + fee;
 
             const subEl = document.getElementById('kursSubtotalIdr');
@@ -2492,7 +2440,11 @@
             const feeEl = document.getElementById('kursFeeText');
             const totEl = document.getElementById('kursTotalIdr');
             if (subEl) subEl.textContent = formatRupiah(subtotal);
-            if (ongkirEl) ongkirEl.textContent = ` • Ongkir (${weight} kg): ${formatRupiah(ongkir)}`;
+            if (ongkirEl) {
+                ongkirEl.textContent = weight > 0
+                    ? ` • Ongkir (${billedWeight} kg): ${formatRupiah(ongkir)}`
+                    : ' • Ongkir (0 kg): Rp 0';
+            }
             if (feeEl) feeEl.textContent = ` • Fee GO: ${formatRupiah(fee)}`;
             if (totEl) totEl.textContent = formatRupiah(total);
         }
@@ -2505,14 +2457,15 @@
             const qty = Math.max(1, parseInt(document.getElementById('kursQty').value, 10) || 1);
             const fee = parseFloat(document.getElementById('kursFee').value) || 0;
             const subtotal = amount * rate * qty;
-            const ongkir = weight * ONGKIR_PER_KG;
+            const billedWeight = getBilledWeightKg(weight);
+            const ongkir = billedWeight > 0 ? (billedWeight / 2) * ONGKIR_PER_2KG : 0;
             const total = subtotal + ongkir + fee;
 
-            const text = `Estimasi Harga PO Lokette:\n• Harga: ${amount} ${curr} x ${qty} pcs\n• Rate: ${formatRupiah(rate)}\n• Subtotal Barang: ${formatRupiah(subtotal)}${weight > 0 ? `\n• Ongkir (${weight} kg @ 40rb/2kg): ${formatRupiah(ongkir)}` : ''}${fee > 0 ? `\n• Fee GO: ${formatRupiah(fee)}` : ''}\n• Total: ${formatRupiah(total)}`;
+            const text = `Estimasi Harga PO Lokette:\n• Harga: ${amount} ${curr} x ${qty} pcs\n• Rate: ${formatRupiah(rate)}\n• Subtotal Barang: ${formatRupiah(subtotal)}${weight > 0 ? `\n• Ongkir (${weight} kg → terhitung ${billedWeight} kg @ 40rb/2kg): ${formatRupiah(ongkir)}` : ''}${fee > 0 ? `\n• Fee GO: ${formatRupiah(fee)}` : ''}\n• Total: ${formatRupiah(total)}`;
             copyToClipboard(text, 'Hasil perhitungan kurs disalin!');
         }
 
-        fetchLiveRates(false);
+        updateLoketteRateBanner();
         calculateKurs();
     </script>
     <!-- TOMBOL FLOATING WHATSAPP LANGSUNG (POJOK KIRI BAWAH) -->
