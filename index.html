@@ -686,7 +686,6 @@
                             <p class="text-xs font-bold text-charcoal/75">
                                 Harga Barang: <span id="kursSubtotalIdr" class="font-extrabold text-charcoal">Rp 28.000</span>
                                 <span id="kursOngkirText"> • Ongkir (0 kg): Rp 0</span>
-                                <span id="kursFeeText" class="hidden sm:inline"> • Fee GO: Rp 0</span>
                             </p>
                             <p class="text-lg sm:text-2xl font-extrabold text-coral">
                                 Total: <span id="kursTotalIdr">Rp 28.000</span>
@@ -2380,16 +2379,14 @@
             const rate = parseFloat(document.getElementById('kursRateInput')?.value) || LOKETTE_CNY_RATE;
             const weight = Math.max(0, parseFloat(document.getElementById('kursWeight')?.value) || 0);
             const qty = Math.max(1, parseInt(document.getElementById('kursQty')?.value, 10) || 1);
-            const fee = parseFloat(document.getElementById('kursFee')?.value) || 0;
 
             const subtotal = amount * rate * qty;
             const billedWeight = getBilledWeightKg(weight);
             const ongkir = billedWeight > 0 ? (billedWeight / 2) * ONGKIR_PER_2KG : 0;
-            const total = subtotal + ongkir + fee;
+            const total = subtotal + ongkir;
 
             const subEl = document.getElementById('kursSubtotalIdr');
             const ongkirEl = document.getElementById('kursOngkirText');
-            const feeEl = document.getElementById('kursFeeText');
             const totEl = document.getElementById('kursTotalIdr');
             if (subEl) subEl.textContent = formatRupiah(subtotal);
             if (ongkirEl) {
@@ -2397,7 +2394,6 @@
                     ? ` • Ongkir (${billedWeight} kg): ${formatRupiah(ongkir)}`
                     : ' • Ongkir (0 kg): Rp 0';
             }
-            if (feeEl) feeEl.textContent = ` • Fee GO: ${formatRupiah(fee)}`;
             if (totEl) totEl.textContent = formatRupiah(total);
         }
 
@@ -2406,13 +2402,12 @@
             const rate = parseFloat(document.getElementById('kursRateInput').value) || LOKETTE_CNY_RATE;
             const weight = Math.max(0, parseFloat(document.getElementById('kursWeight').value) || 0);
             const qty = Math.max(1, parseInt(document.getElementById('kursQty').value, 10) || 1);
-            const fee = parseFloat(document.getElementById('kursFee').value) || 0;
             const subtotal = amount * rate * qty;
             const billedWeight = getBilledWeightKg(weight);
             const ongkir = billedWeight > 0 ? (billedWeight / 2) * ONGKIR_PER_2KG : 0;
-            const total = subtotal + ongkir + fee;
+            const total = subtotal + ongkir;
 
-            const text = `Estimasi Harga PO Lokette:\n• Harga: ¥${amount} CNY x ${qty} pcs\n• Rate: ${formatRupiah(rate)}\n• Subtotal Barang: ${formatRupiah(subtotal)}${weight > 0 ? `\n• Ongkir (${weight} kg → terhitung ${billedWeight} kg @ 40rb/2kg): ${formatRupiah(ongkir)}` : ''}${fee > 0 ? `\n• Fee GO: ${formatRupiah(fee)}` : ''}\n• Total: ${formatRupiah(total)}`;
+            const text = `Estimasi Harga PO Lokette:\n• Harga: ¥${amount} CNY x ${qty} pcs\n• Rate: ${formatRupiah(rate)}\n• Subtotal Barang: ${formatRupiah(subtotal)}${weight > 0 ? `\n• Ongkir (${weight} kg → terhitung ${billedWeight} kg @ 40rb/2kg): ${formatRupiah(ongkir)}` : ''}\n• Total: ${formatRupiah(total)}`;
             copyToClipboard(text, 'Hasil perhitungan kurs disalin!');
         }
 
