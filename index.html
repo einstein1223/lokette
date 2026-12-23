@@ -661,8 +661,8 @@
                             <input id="kursAmount" type="number" min="0" step="any" value="10" oninput="calculateKurs()" placeholder="Contoh: 17" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
                         </div>
                         <div>
-                            <label for="kursRateInput" class="block text-xs font-extrabold text-charcoal mb-1">Rate Dipakai (Rp)</label>
-                            <input id="kursRateInput" type="number" min="0" step="any" value="2800" oninput="calculateKurs()" placeholder="2800" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
+                            <label for="kursRateInput" class="block text-xs font-extrabold text-charcoal mb-1">Rate Lokette (Rp)</label>
+                            <input id="kursRateInput" type="number" value="2800" readonly tabindex="-1" class="w-full bg-cream-field border-2 border-transparent rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal/75 outline-none cursor-not-allowed select-none">
                         </div>
                         <div>
                             <label for="kursWeight" class="block text-xs font-extrabold text-charcoal mb-1">Berat (kg)</label>
@@ -2370,7 +2370,7 @@
 
         function calculateKurs() {
             const amount = parseFloat(document.getElementById('kursAmount')?.value) || 0;
-            const rate = parseFloat(document.getElementById('kursRateInput')?.value) || LOKETTE_CNY_RATE;
+            const rate = LOKETTE_CNY_RATE;
             const weight = Math.max(0, parseFloat(document.getElementById('kursWeight')?.value) || 0);
             const qty = Math.max(1, parseInt(document.getElementById('kursQty')?.value, 10) || 1);
 
@@ -2393,7 +2393,7 @@
 
         function copyKursSummary() {
             const amount = parseFloat(document.getElementById('kursAmount').value) || 0;
-            const rate = parseFloat(document.getElementById('kursRateInput').value) || LOKETTE_CNY_RATE;
+            const rate = LOKETTE_CNY_RATE;
             const weight = Math.max(0, parseFloat(document.getElementById('kursWeight').value) || 0);
             const qty = Math.max(1, parseInt(document.getElementById('kursQty').value, 10) || 1);
             const subtotal = amount * rate * qty;
