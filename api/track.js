@@ -37,19 +37,25 @@ function parseCsvLine(line) {
 function mapSheetStatus(statusPengiriman, statusPaket) {
     const sp = (statusPengiriman || '').toUpperCase();
     const sk = (statusPaket || '').toUpperCase();
-    if (sk.includes('SUDAH TERKIRIM') || sk.includes('DELIVERED') || sk.includes('SELESAI')) {
-        return 'Delivered';
+    if (sk.includes('DELIVERED') || sk.includes('SUDAH TERKIRIM') || sk.includes('SELESAI')) {
+        return 'DELIVERED';
     }
-    if (sp.includes('BELUM LOAD')) {
-        return 'Belum Load';
+    if (sk.includes('READY') || sk.includes('PICK UP') || sk.includes('PICKUP')) {
+        return 'READY TO PICK UP';
+    }
+    if (sp.includes('BELUM LOAD') || sp.includes('NOT LOAD')) {
+        return 'NOT LOADED';
     }
     if (sp.includes('SAMPAI')) {
-        return sk.includes('BELUM TERKIRIM') ? 'Sudah Sampai (Belum Terkirim)' : 'Sudah Sampai';
+        return 'READY TO PICK UP';
+    }
+    if (sp.includes('SORTIR') || sp.includes('SORTING')) {
+        return 'SORTING';
     }
     if (sp.includes('PERJALANAN') || sp.includes('SHIPPING') || sp.includes('TRANSIT')) {
-        return 'Dalam Perjalanan';
+        return 'IN TRANSIT';
     }
-    return statusPengiriman || 'Dalam Perjalanan';
+    return statusPengiriman || 'IN TRANSIT';
 }
 
 async function lookupResiInSheet(cleanResi) {
@@ -84,6 +90,7 @@ async function lookupResiInSheet(cleanResi) {
                 headerIdx = i;
                 colMap = {
                     resi: resiCol,
+                    marking: cols.findIndex(c => c.includes('marking')),
                     produk: cols.findIndex(c => c.includes('nama produk') || c.includes('produk') || c.includes('barang')),
                     statusPengiriman: cols.findIndex(c => c.includes('status pengiriman')),
                     statusPaket: cols.findIndex(c => c.includes('status paket')),
@@ -98,11 +105,14 @@ async function lookupResiInSheet(cleanResi) {
         for (let i = headerIdx + 1; i < lines.length; i++) {
             const cols = parseCsvLine(lines[i]);
             const rawResi = (cols[colMap.resi] || '').trim();
-            if (!rawResi) continue;
-            const rowClean = rawResi.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-            if (rowClean === cleanResi) {
+            const rawMarking = colMap.marking >= 0 ? (cols[colMap.marking] || '').trim() : '';
+            if (!rawResi && !rawMarking) continue;
+            const rowCleanResi = rawResi.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            const rowCleanMarking = rawMarking.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            if ((rowCleanResi && rowCleanResi === cleanResi) || (rowCleanMarking && rowCleanMarking === cleanResi)) {
                 return {
-                    no_resi: rawResi,
+                    no_resi: rawResi || rawMarking,
+                    marking: rawMarking,
                     nama_produk: colMap.produk >= 0 ? (cols[colMap.produk] || '') : '',
                     status_pengiriman: colMap.statusPengiriman >= 0 ? (cols[colMap.statusPengiriman] || '') : '',
                     status_paket: colMap.statusPaket >= 0 ? (cols[colMap.statusPaket] || '') : '',
@@ -237,19 +247,27 @@ export default async function handler(req, res) {
         if (sheetRow) {
             const sheetMappedStatus = mapSheetStatus(sheetRow.status_pengiriman, sheetRow.status_paket);
             const ketParts = [];
-            if (sheetRow.status_pengiriman) ketParts.push(`Status: ${sheetRow.status_pengiriman}`);
-            if (sheetRow.status_paket) ketParts.push(sheetRow.status_paket);
+            if (sheetRow.nama_produk) ketParts.push(sheetRow.nama_produk);
             if (sheetRow.note) ketParts.push(sheetRow.note);
 
-            if (gesData && gesData.length > 0) {
+            let liveRows = gesData;
+            if ((!liveRows || liveRows.length === 0) && sheetRow.no_resi) {
+                const cleanSheetResi = sheetRow.no_resi.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+                if (cleanSheetResi && cleanSheetResi !== cleanResi) {
+                    liveRows = await queryGesLive(cleanSheetResi).catch(() => null);
+                }
+            }
+
+            if (liveRows && liveRows.length > 0) {
                 const merged = {
-                    ...gesData[0],
+                    ...liveRows[0],
+                    marking: sheetRow.marking || liveRows[0].marking || '-',
                     status: sheetMappedStatus,
                     keterangan: sheetRow.note
-                        ? `${gesData[0].keterangan || ''} (${sheetRow.note})`.trim()
-                        : (gesData[0].keterangan || ketParts.join(' • '))
+                        ? `${liveRows[0].keterangan || ''} (${sheetRow.note})`.trim()
+                        : (liveRows[0].keterangan || ketParts.join(' • '))
                 };
-                return res.status(200).json({ status: 200, source: 'sheet+live', data: [merged, ...gesData.slice(1)] });
+                return res.status(200).json({ status: 200, source: 'sheet+live', data: [merged, ...liveRows.slice(1)] });
             }
 
             const nowIso = new Date().toISOString().slice(0, 19).replace('T', ' ');
@@ -259,9 +277,9 @@ export default async function handler(req, res) {
                 data: [{
                     no_resi: sheetRow.no_resi,
                     no_do: 'PO Lokette',
-                    marking: '-',
+                    marking: sheetRow.marking || '-',
                     status: sheetMappedStatus,
-                    keterangan: ketParts.join(' • ') || 'Paket terdaftar di sistem Lokette',
+                    keterangan: ketParts.join(' • ') || `Status: ${sheetMappedStatus}`,
                     updated_at: nowIso,
                     created_at: nowIso
                 }]

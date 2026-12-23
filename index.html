@@ -443,7 +443,7 @@
                                 <!-- Step 4 -->
                                 <div class="relative z-10 flex flex-col items-center text-center w-1/4">
                                     <div id="stepDot4" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-extrabold bg-white text-charcoal/50 border-2 border-cream-blob transition-all">4</div>
-                                    <span class="text-[9.5px] sm:text-[11px] font-bold text-charcoal/70 mt-1 sm:mt-1.5 leading-tight truncate max-w-full px-0.5">Diterima</span>
+                                    <span class="text-[9.5px] sm:text-[11px] font-bold text-charcoal/70 mt-1 sm:mt-1.5 leading-tight truncate max-w-full px-0.5">Delivered</span>
                                 </div>
                             </div>
                         </div>
@@ -2093,31 +2093,27 @@
 
             if (upperStatus.includes('DELIVERED') || upperStatus.includes('SELESAI') || upperStatus.includes('TERIMA') || upperStatus.includes('SUCCESS')) {
                 step = 4;
-                statusLabel = 'Terkirim / Selesai (Delivered)';
+                statusLabel = 'DELIVERED';
                 statusColor = 'bg-emerald-100 text-emerald-800';
-            } else if (upperStatus.includes('SUDAH SAMPAI') || upperStatus === 'SAMPAI') {
+            } else if (upperStatus.includes('READY TO PICK UP') || upperStatus.includes('READY') || upperStatus.includes('PICK UP') || upperStatus.includes('SUDAH SAMPAI') || upperStatus === 'SAMPAI') {
                 step = 3;
-                statusLabel = rawStatus;
+                statusLabel = 'READY TO PICK UP';
                 statusColor = 'bg-teal-100 text-teal-800';
-            } else if (upperStatus.includes('TRANSIT') || upperStatus.includes('DELIVERY') || upperStatus.includes('KURIR') || upperStatus.includes('OTW') || upperStatus.includes('JALAN') || upperStatus.includes('FLIGHT')) {
-                step = 3;
-                statusLabel = 'Dalam Pengiriman (Shipping)';
-                statusColor = 'bg-blue-100 text-blue-700';
-            } else if (upperStatus.includes('SORTIR')) {
+            } else if (upperStatus.includes('SORTIR') || upperStatus.includes('SORTING')) {
                 step = 2;
-                statusLabel = 'Proses Sortir di Gudang (Sortir)';
+                statusLabel = 'SORTING';
                 statusColor = 'bg-amber-100 text-amber-800';
-            } else if (upperStatus.includes('RECEIVED') || upperStatus.includes('GUDANG') || upperStatus.includes('WAREHOUSE')) {
+            } else if (upperStatus.includes('TRANSIT') || upperStatus.includes('DELIVERY') || upperStatus.includes('KURIR') || upperStatus.includes('OTW') || upperStatus.includes('JALAN') || upperStatus.includes('FLIGHT') || upperStatus.includes('SHIPPING') || upperStatus.includes('RECEIVED') || upperStatus.includes('GUDANG') || upperStatus.includes('WAREHOUSE') || upperStatus.includes('PERJALANAN')) {
                 step = 3;
-                statusLabel = 'Dalam Pengiriman (Shipping)';
+                statusLabel = 'IN TRANSIT';
                 statusColor = 'bg-blue-100 text-blue-700';
-            } else if (upperStatus.includes('BELUM LOAD')) {
+            } else if (upperStatus.includes('BELUM LOAD') || upperStatus.includes('NOT LOAD')) {
                 step = 1;
-                statusLabel = 'Belum Load';
+                statusLabel = 'NOT LOADED';
                 statusColor = 'bg-rose-100 text-rose-700';
             } else if (upperStatus.includes('ORDER') || upperStatus.includes('PENDING') || upperStatus.includes('BOOKED')) {
                 step = 1;
-                statusLabel = 'Pesanan Terdaftar (Order PO)';
+                statusLabel = 'ORDER PO';
                 statusColor = 'bg-yellow-100 text-yellow-800';
             }
 
