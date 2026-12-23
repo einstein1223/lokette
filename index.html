@@ -649,7 +649,7 @@
                     <div class="bg-cream-field rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
                             <p class="text-[11px] font-extrabold text-coral uppercase tracking-wider">Kurs Resmi Lokette (China / CNY)</p>
-                            <p id="loketteRateDisplay" class="text-base sm:text-lg font-extrabold text-charcoal mt-0.5">🇨🇳 1 CNY (¥) = Rp 2.810</p>
+                            <p id="loketteRateDisplay" class="text-base sm:text-lg font-extrabold text-charcoal mt-0.5">🇨🇳 1 CNY (¥) = Rp 2.800</p>
                             <p class="text-[11px] font-semibold text-charcoal/70 mt-0.5">📦 Ongkir: <strong class="text-coral">Rp 40.000 / 2 kg</strong> (1 kg – 1,5 kg tetap terhitung 2 kg)</p>
                         </div>
                     </div>
@@ -662,7 +662,7 @@
                         </div>
                         <div>
                             <label for="kursRateInput" class="block text-xs font-extrabold text-charcoal mb-1">Rate Dipakai (Rp)</label>
-                            <input id="kursRateInput" type="number" min="0" step="any" value="2810" oninput="calculateKurs()" placeholder="2810" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
+                            <input id="kursRateInput" type="number" min="0" step="any" value="2800" oninput="calculateKurs()" placeholder="2800" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
                         </div>
                         <div>
                             <label for="kursWeight" class="block text-xs font-extrabold text-charcoal mb-1">Berat (kg)</label>
@@ -684,12 +684,12 @@
                     <div class="bg-gradient-to-r from-cream-field to-sunny/20 rounded-2xl p-4 border border-coral/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div class="space-y-1">
                             <p class="text-xs font-bold text-charcoal/75">
-                                Harga Barang: <span id="kursSubtotalIdr" class="font-extrabold text-charcoal">Rp 28.100</span>
+                                Harga Barang: <span id="kursSubtotalIdr" class="font-extrabold text-charcoal">Rp 28.000</span>
                                 <span id="kursOngkirText"> • Ongkir (0 kg): Rp 0</span>
                                 <span id="kursFeeText" class="hidden sm:inline"> • Fee GO: Rp 0</span>
                             </p>
                             <p class="text-lg sm:text-2xl font-extrabold text-coral">
-                                Total: <span id="kursTotalIdr">Rp 28.100</span>
+                                Total: <span id="kursTotalIdr">Rp 28.000</span>
                             </p>
                         </div>
                         <button type="button" onclick="copyKursSummary()" class="bg-coral hover:bg-coral-dark active:scale-95 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-full shadow-pill transition-bounce cursor-pointer shrink-0">
@@ -2363,7 +2363,7 @@
         // =========================================================
         // KURS LOKETTE (CHINA / CNY) & KALKULATOR RATE PO
         // =========================================================
-        const LOKETTE_CNY_RATE = 2810;
+        const LOKETTE_CNY_RATE = 2800;
         const ONGKIR_PER_2KG = 40000; // Rp 40.000 per 2 kg (1 kg / 1.5 kg tetap terhitung 2 kg)
 
         function formatRupiah(num) {
