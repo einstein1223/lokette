@@ -661,13 +661,19 @@
                                 Pakai Kurs Pasar
                             </button>
                             <button type="button" onclick="applyLoketteDefaultRate()" class="text-[11px] font-extrabold bg-coral/15 hover:bg-coral hover:text-white text-coral px-3 py-1.5 rounded-xl transition-colors cursor-pointer">
-                                Rate Lokette (2.790)
+                                Rate Lokette (2.810)
                             </button>
                         </div>
                     </div>
 
+                    <!-- Info Ongkir -->
+                    <div class="bg-sunny/25 border border-sunny/60 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-charcoal">
+                        <span>📦 Hitungan Ongkir Lokette: <strong class="text-coral">Rp 40.000 / 2 kg</strong> (Rp 20.000 / kg)</span>
+                        <span class="text-[11px] text-charcoal/70">Kurs CNY Lokette: <strong>Rp 2.810</strong></span>
+                    </div>
+
                     <!-- Form Input Kalkulator -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                         <div>
                             <label for="kursCurrency" class="block text-xs font-extrabold text-charcoal mb-1">Mata Uang Asal</label>
                             <select id="kursCurrency" onchange="onCurrencyChange()" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all cursor-pointer">
@@ -685,7 +691,11 @@
                         </div>
                         <div>
                             <label for="kursRateInput" class="block text-xs font-extrabold text-charcoal mb-1">Rate Dipakai (Rp)</label>
-                            <input id="kursRateInput" type="number" min="0" step="any" value="2790" oninput="calculateKurs()" placeholder="2790" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
+                            <input id="kursRateInput" type="number" min="0" step="any" value="2810" oninput="calculateKurs()" placeholder="2810" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
+                        </div>
+                        <div>
+                            <label for="kursWeight" class="block text-xs font-extrabold text-charcoal mb-1">Berat (kg)</label>
+                            <input id="kursWeight" type="number" min="0" step="0.1" value="0" oninput="calculateKurs()" placeholder="Contoh: 2" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
@@ -693,7 +703,7 @@
                                 <input id="kursQty" type="number" min="1" step="1" value="1" oninput="calculateKurs()" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
                             </div>
                             <div>
-                                <label for="kursFee" class="block text-xs font-extrabold text-charcoal mb-1">Fee/Ongkir (Rp)</label>
+                                <label for="kursFee" class="block text-xs font-extrabold text-charcoal mb-1">Fee GO (Rp)</label>
                                 <input id="kursFee" type="number" min="0" step="500" value="0" oninput="calculateKurs()" placeholder="0" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
                             </div>
                         </div>
@@ -702,12 +712,13 @@
                     <!-- Hasil Perhitungan -->
                     <div class="bg-gradient-to-r from-cream-field to-sunny/20 rounded-2xl p-4 border border-coral/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div class="space-y-1">
-                            <p class="text-xs font-bold text-charcoal/70">
-                                Harga Barang: <span id="kursSubtotalIdr" class="font-extrabold text-charcoal">Rp 27.900</span>
-                                <span id="kursFeeText" class="hidden sm:inline"> • Fee/Ongkir: Rp 0</span>
+                            <p class="text-xs font-bold text-charcoal/75">
+                                Harga Barang: <span id="kursSubtotalIdr" class="font-extrabold text-charcoal">Rp 28.100</span>
+                                <span id="kursOngkirText"> • Ongkir (0 kg): Rp 0</span>
+                                <span id="kursFeeText" class="hidden sm:inline"> • Fee GO: Rp 0</span>
                             </p>
                             <p class="text-lg sm:text-2xl font-extrabold text-coral">
-                                Total: <span id="kursTotalIdr">Rp 27.900</span>
+                                Total: <span id="kursTotalIdr">Rp 28.100</span>
                             </p>
                         </div>
                         <button type="button" onclick="copyKursSummary()" class="bg-coral hover:bg-coral-dark active:scale-95 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-full shadow-pill transition-bounce cursor-pointer shrink-0">
@@ -2390,13 +2401,14 @@
             MYR: 3650
         };
         const LOKETTE_DEFAULT_RATES = {
-            CNY: 2790,
+            CNY: 2810,
             USD: 16800,
             KRW: 13,
             JPY: 120,
             SGD: 12600,
             MYR: 3900
         };
+        const ONGKIR_PER_KG = 20000; // Rp 40.000 / 2 kg
         let liveMarketRates = { ...FALLBACK_MARKET_RATES };
 
         function formatRupiah(num) {
@@ -2459,7 +2471,7 @@
 
         function applyLoketteDefaultRate() {
             const curr = document.getElementById('kursCurrency').value;
-            document.getElementById('kursRateInput').value = LOKETTE_DEFAULT_RATES[curr] || 2790;
+            document.getElementById('kursRateInput').value = LOKETTE_DEFAULT_RATES[curr] || 2810;
             calculateKurs();
             showToast(`Rate Lokette (${curr}) diterapkan`);
         }
@@ -2467,17 +2479,21 @@
         function calculateKurs() {
             const amount = parseFloat(document.getElementById('kursAmount')?.value) || 0;
             const rate = parseFloat(document.getElementById('kursRateInput')?.value) || 0;
+            const weight = Math.max(0, parseFloat(document.getElementById('kursWeight')?.value) || 0);
             const qty = Math.max(1, parseInt(document.getElementById('kursQty')?.value, 10) || 1);
             const fee = parseFloat(document.getElementById('kursFee')?.value) || 0;
 
             const subtotal = amount * rate * qty;
-            const total = subtotal + fee;
+            const ongkir = weight * ONGKIR_PER_KG;
+            const total = subtotal + ongkir + fee;
 
             const subEl = document.getElementById('kursSubtotalIdr');
+            const ongkirEl = document.getElementById('kursOngkirText');
             const feeEl = document.getElementById('kursFeeText');
             const totEl = document.getElementById('kursTotalIdr');
             if (subEl) subEl.textContent = formatRupiah(subtotal);
-            if (feeEl) feeEl.textContent = ` • Fee/Ongkir: ${formatRupiah(fee)}`;
+            if (ongkirEl) ongkirEl.textContent = ` • Ongkir (${weight} kg): ${formatRupiah(ongkir)}`;
+            if (feeEl) feeEl.textContent = ` • Fee GO: ${formatRupiah(fee)}`;
             if (totEl) totEl.textContent = formatRupiah(total);
         }
 
@@ -2485,12 +2501,14 @@
             const curr = document.getElementById('kursCurrency').value;
             const amount = parseFloat(document.getElementById('kursAmount').value) || 0;
             const rate = parseFloat(document.getElementById('kursRateInput').value) || 0;
+            const weight = Math.max(0, parseFloat(document.getElementById('kursWeight').value) || 0);
             const qty = Math.max(1, parseInt(document.getElementById('kursQty').value, 10) || 1);
             const fee = parseFloat(document.getElementById('kursFee').value) || 0;
             const subtotal = amount * rate * qty;
-            const total = subtotal + fee;
+            const ongkir = weight * ONGKIR_PER_KG;
+            const total = subtotal + ongkir + fee;
 
-            const text = `Estimasi Harga PO Lokette:\n• Harga: ${amount} ${curr} x ${qty} pcs\n• Rate: ${formatRupiah(rate)}\n• Subtotal: ${formatRupiah(subtotal)}${fee > 0 ? `\n• Fee/Ongkir: ${formatRupiah(fee)}` : ''}\n• Total: ${formatRupiah(total)}`;
+            const text = `Estimasi Harga PO Lokette:\n• Harga: ${amount} ${curr} x ${qty} pcs\n• Rate: ${formatRupiah(rate)}\n• Subtotal Barang: ${formatRupiah(subtotal)}${weight > 0 ? `\n• Ongkir (${weight} kg @ 40rb/2kg): ${formatRupiah(ongkir)}` : ''}${fee > 0 ? `\n• Fee GO: ${formatRupiah(fee)}` : ''}\n• Total: ${formatRupiah(total)}`;
             copyToClipboard(text, 'Hasil perhitungan kurs disalin!');
         }
 
