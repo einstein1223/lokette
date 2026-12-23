@@ -244,6 +244,7 @@
                 <div class="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-extrabold text-charcoal">
                     <a href="#cek-status" class="hover:text-coral transition-colors">Cek Status PO</a>
                     <a href="#batch-aktif" class="hover:text-coral transition-colors">Jadwal Batch</a>
+                    <a href="#cek-kurs" class="hover:text-coral transition-colors">Cek Kurs</a>
                     <a href="#official-links" class="hover:text-coral transition-colors">Link Resmi</a>
                     <a href="#faq-section" class="hover:text-coral transition-colors">FAQ</a>
                     <a href="#contact-admin" class="hover:text-coral transition-colors">Contact Admin</a>
@@ -277,6 +278,11 @@
                     <li>
                         <a href="#batch-aktif" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl hover:bg-cream-input hover:text-coral transition-colors">
                             <span>🗓️</span> Jadwal & Kuota Batch PO
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#cek-kurs" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl hover:bg-cream-input hover:text-coral transition-colors">
+                            <span>💱</span> Cek Kurs & Kalkulator Rate
                         </a>
                     </li>
                     <li>
@@ -625,6 +631,88 @@
                                 📋 Display Only
                             </span>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3B. CEK KURS & KALKULATOR RATE PO -->
+            <section id="cek-kurs" class="reveal-on-scroll scroll-mt-8 pt-8 sm:pt-10">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-[3.5px] h-5 bg-coral rounded-full"></span>
+                        <h2 class="text-coral font-extrabold text-[17px] sm:text-xl tracking-tight">Cek Kurs &amp; Kalkulator Rate PO</h2>
+                    </div>
+                    <button type="button" onclick="fetchLiveRates(true)" class="text-xs font-extrabold text-coral bg-cream-card hover:bg-coral hover:text-white px-3 py-1.5 rounded-full shadow-soft border border-coral/20 transition-colors cursor-pointer flex items-center gap-1.5">
+                        <span>🔄</span>
+                        <span>Refresh Kurs Live</span>
+                    </button>
+                </div>
+
+                <div class="bg-cream-card rounded-3xl p-4 sm:p-6 shadow-card border border-white space-y-4">
+                    <!-- Ringkasan Kurs Pasar Live -->
+                    <div class="bg-cream-field rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-extrabold text-coral uppercase tracking-wider">Kurs Pasar Real-Time</p>
+                            <p id="liveRateDisplay" class="text-base sm:text-lg font-extrabold text-charcoal mt-0.5">1 CNY ≈ Rp -</p>
+                            <p id="liveRateUpdated" class="text-[11px] font-semibold text-charcoal/60">Memuat kurs pasar...</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="applyMarketRate()" class="text-[11px] font-extrabold bg-white hover:bg-sunny text-charcoal px-3 py-1.5 rounded-xl shadow-2xs transition-colors cursor-pointer">
+                                Pakai Kurs Pasar
+                            </button>
+                            <button type="button" onclick="applyLoketteDefaultRate()" class="text-[11px] font-extrabold bg-coral/15 hover:bg-coral hover:text-white text-coral px-3 py-1.5 rounded-xl transition-colors cursor-pointer">
+                                Rate Lokette (2.790)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Form Input Kalkulator -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                            <label for="kursCurrency" class="block text-xs font-extrabold text-charcoal mb-1">Mata Uang Asal</label>
+                            <select id="kursCurrency" onchange="onCurrencyChange()" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all cursor-pointer">
+                                <option value="CNY">🇨🇳 CNY (Yuan China)</option>
+                                <option value="USD">🇺🇸 USD (Dollar AS)</option>
+                                <option value="KRW">🇰🇷 KRW (Won Korea)</option>
+                                <option value="JPY">🇯🇵 JPY (Yen Jepang)</option>
+                                <option value="SGD">🇸🇬 SGD (Dollar SG)</option>
+                                <option value="MYR">🇲🇾 MYR (Ringgit MY)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="kursAmount" class="block text-xs font-extrabold text-charcoal mb-1">Harga Barang (<span id="kursCurrCode">CNY</span>)</label>
+                            <input id="kursAmount" type="number" min="0" step="any" value="10" oninput="calculateKurs()" placeholder="Contoh: 17" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
+                        </div>
+                        <div>
+                            <label for="kursRateInput" class="block text-xs font-extrabold text-charcoal mb-1">Rate Dipakai (Rp)</label>
+                            <input id="kursRateInput" type="number" min="0" step="any" value="2790" oninput="calculateKurs()" placeholder="2790" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label for="kursQty" class="block text-xs font-extrabold text-charcoal mb-1">Qty</label>
+                                <input id="kursQty" type="number" min="1" step="1" value="1" oninput="calculateKurs()" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
+                            </div>
+                            <div>
+                                <label for="kursFee" class="block text-xs font-extrabold text-charcoal mb-1">Fee/Ongkir (Rp)</label>
+                                <input id="kursFee" type="number" min="0" step="500" value="0" oninput="calculateKurs()" placeholder="0" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-3 py-2.5 text-sm font-extrabold text-charcoal outline-none transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hasil Perhitungan -->
+                    <div class="bg-gradient-to-r from-cream-field to-sunny/20 rounded-2xl p-4 border border-coral/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div class="space-y-1">
+                            <p class="text-xs font-bold text-charcoal/70">
+                                Harga Barang: <span id="kursSubtotalIdr" class="font-extrabold text-charcoal">Rp 27.900</span>
+                                <span id="kursFeeText" class="hidden sm:inline"> • Fee/Ongkir: Rp 0</span>
+                            </p>
+                            <p class="text-lg sm:text-2xl font-extrabold text-coral">
+                                Total: <span id="kursTotalIdr">Rp 27.900</span>
+                            </p>
+                        </div>
+                        <button type="button" onclick="copyKursSummary()" class="bg-coral hover:bg-coral-dark active:scale-95 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-full shadow-pill transition-bounce cursor-pointer shrink-0">
+                            📋 Salin Perhitungan
+                        </button>
                     </div>
                 </div>
             </section>
@@ -2289,6 +2377,125 @@
             e.preventDefault();
             showToast(msg);
         }
+
+        // =========================================================
+        // CEK KURS REAL-TIME & KALKULATOR RATE PO
+        // =========================================================
+        const FALLBACK_MARKET_RATES = {
+            CNY: 2250,
+            USD: 16200,
+            KRW: 11.2,
+            JPY: 105,
+            SGD: 12000,
+            MYR: 3650
+        };
+        const LOKETTE_DEFAULT_RATES = {
+            CNY: 2790,
+            USD: 16800,
+            KRW: 13,
+            JPY: 120,
+            SGD: 12600,
+            MYR: 3900
+        };
+        let liveMarketRates = { ...FALLBACK_MARKET_RATES };
+
+        function formatRupiah(num) {
+            return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+        }
+
+        async function fetchLiveRates(showFeedback = false) {
+            const updatedEl = document.getElementById('liveRateUpdated');
+            if (updatedEl) updatedEl.textContent = 'Mengambil kurs pasar terbaru...';
+            try {
+                const resp = await fetch('https://open.er-api.com/v6/latest/IDR');
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data && data.result === 'success' && data.rates) {
+                        Object.keys(FALLBACK_MARKET_RATES).forEach(curr => {
+                            if (data.rates[curr] && data.rates[curr] > 0) {
+                                liveMarketRates[curr] = +(1 / data.rates[curr]).toFixed(2);
+                            }
+                        });
+                        if (updatedEl) {
+                            const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                            updatedEl.textContent = `Sumber: Kurs Pasar Live (Update ${nowStr} WIB)`;
+                        }
+                        updateLiveRateBanner();
+                        if (showFeedback) showToast('Kurs pasar live berhasil diperbarui!');
+                        return;
+                    }
+                }
+            } catch (_) {}
+            if (updatedEl) updatedEl.textContent = 'Menggunakan kurs referensi cadangan (offline)';
+            updateLiveRateBanner();
+            if (showFeedback) showToast('Gagal mengambil kurs live, memakai kurs referensi.');
+        }
+
+        function updateLiveRateBanner() {
+            const curr = document.getElementById('kursCurrency')?.value || 'CNY';
+            const rate = liveMarketRates[curr] || FALLBACK_MARKET_RATES[curr];
+            const displayEl = document.getElementById('liveRateDisplay');
+            if (displayEl) {
+                const formatted = curr === 'KRW' ? rate.toLocaleString('id-ID', { maximumFractionDigits: 2 }) : Math.round(rate).toLocaleString('id-ID');
+                displayEl.textContent = `1 ${curr} ≈ Rp ${formatted}`;
+            }
+        }
+
+        function onCurrencyChange() {
+            const curr = document.getElementById('kursCurrency').value;
+            document.getElementById('kursCurrCode').textContent = curr;
+            document.getElementById('kursRateInput').value = LOKETTE_DEFAULT_RATES[curr] || Math.round(liveMarketRates[curr]);
+            updateLiveRateBanner();
+            calculateKurs();
+        }
+
+        function applyMarketRate() {
+            const curr = document.getElementById('kursCurrency').value;
+            const rate = liveMarketRates[curr] || FALLBACK_MARKET_RATES[curr];
+            document.getElementById('kursRateInput').value = curr === 'KRW' ? rate : Math.round(rate);
+            calculateKurs();
+            showToast(`Menggunakan kurs pasar ${curr}`);
+        }
+
+        function applyLoketteDefaultRate() {
+            const curr = document.getElementById('kursCurrency').value;
+            document.getElementById('kursRateInput').value = LOKETTE_DEFAULT_RATES[curr] || 2790;
+            calculateKurs();
+            showToast(`Rate Lokette (${curr}) diterapkan`);
+        }
+
+        function calculateKurs() {
+            const amount = parseFloat(document.getElementById('kursAmount')?.value) || 0;
+            const rate = parseFloat(document.getElementById('kursRateInput')?.value) || 0;
+            const qty = Math.max(1, parseInt(document.getElementById('kursQty')?.value, 10) || 1);
+            const fee = parseFloat(document.getElementById('kursFee')?.value) || 0;
+
+            const subtotal = amount * rate * qty;
+            const total = subtotal + fee;
+
+            const subEl = document.getElementById('kursSubtotalIdr');
+            const feeEl = document.getElementById('kursFeeText');
+            const totEl = document.getElementById('kursTotalIdr');
+            if (subEl) subEl.textContent = formatRupiah(subtotal);
+            if (feeEl) feeEl.textContent = ` • Fee/Ongkir: ${formatRupiah(fee)}`;
+            if (totEl) totEl.textContent = formatRupiah(total);
+        }
+
+        function copyKursSummary() {
+            const curr = document.getElementById('kursCurrency').value;
+            const amount = parseFloat(document.getElementById('kursAmount').value) || 0;
+            const rate = parseFloat(document.getElementById('kursRateInput').value) || 0;
+            const qty = Math.max(1, parseInt(document.getElementById('kursQty').value, 10) || 1);
+            const fee = parseFloat(document.getElementById('kursFee').value) || 0;
+            const subtotal = amount * rate * qty;
+            const total = subtotal + fee;
+
+            const text = `Estimasi Harga PO Lokette:\n• Harga: ${amount} ${curr} x ${qty} pcs\n• Rate: ${formatRupiah(rate)}\n• Subtotal: ${formatRupiah(subtotal)}${fee > 0 ? `\n• Fee/Ongkir: ${formatRupiah(fee)}` : ''}\n• Total: ${formatRupiah(total)}`;
+            copyToClipboard(text, 'Hasil perhitungan kurs disalin!');
+        }
+
+        fetchLiveRates(false);
+        calculateKurs();
     </script>
     <!-- TOMBOL FLOATING WHATSAPP LANGSUNG (POJOK KIRI BAWAH) -->
     <a 
