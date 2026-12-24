@@ -7,7 +7,7 @@ const DEFAULT_FORM_CONFIG = {
     subtitle: 'GO Dom Batam • Shipping Sea Cargo • Rate Rp 2.800',
     closePo: 'Open Pre-Order',
     paymentInfo: 'BCA: 3802049291 • Seabank: 901426046328 • Spay: 083849387128 (a.n. Annissa)',
-    waAdmin: '6281374300617',
+    waAdmin: '6289505626897',
     qrisUrl: '',
     fields: [
         { label: 'Nama', type: 'text', options: [], required: true, note: 'Masukkan nama lengkap kamu', image: '' },
@@ -15,6 +15,7 @@ const DEFAULT_FORM_CONFIG = {
         { label: 'No. HP', type: 'tel', options: [], required: true, note: 'Untuk info pelunasan & link CO, harap double check', image: '' },
         { label: 'Pilih Produk', type: 'select', options: ['Tas 2 in 1', 'Bambi Bag', 'Bambi Keychain', 'Case Phone'], required: true, note: 'Pilih produk yang ingin di-order', image: '' },
         { label: 'Jumlah (Qty)', type: 'text', options: [], required: true, note: 'Tuliskan jumlah pesanan (contoh: 1)', image: '' },
+        { label: 'Status Pembayaran', type: 'radio', options: ['Lunas', 'Full DP', 'Cicil DP'], required: true, note: 'Pilih jenis pembayaran yang dilakukan', image: '' },
         { label: 'Pembayaran Via', type: 'radio', options: ['BCA', 'SEABANK', 'SHOPEEPAY', 'QRIS'], required: true, note: 'Harap bayar sesuai harga produk (DP / Fullpay)', image: '' },
         { label: 'Bukti Transfer', type: 'file', options: [], required: true, note: 'Mohon tidak dicrop (Maks. 10 MB)', image: '' }
     ]
