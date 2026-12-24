@@ -138,8 +138,8 @@
                 </div>
 
                 <!-- Slot QRIS (Kosong jika tidak diisi di FormConfig) -->
-                <div class="bg-cream-field rounded-2xl p-3 flex justify-center">
-                    <img id="qrisImage" src="" alt="Lokette QRIS" class="hidden mx-auto max-w-[240px] max-h-64 w-auto object-contain rounded-xl shadow-soft bg-white p-1.5">
+                <div class="bg-cream-field rounded-2xl p-2 sm:p-3 flex justify-center">
+                    <img id="qrisImage" src="" alt="Lokette QRIS" class="hidden w-full h-auto rounded-xl shadow-soft bg-white">
                     <div id="qrisEmptyBox" class="mx-auto w-full max-w-[220px] h-28 rounded-xl border-2 border-dashed border-coral/35 bg-white/75 flex flex-col items-center justify-center p-3 text-charcoal/50">
                         <span class="text-xl mb-0.5">🖼️</span>
                         <p class="text-[11px] font-extrabold">Slot Foto QRIS (Kosong)</p>
@@ -254,7 +254,7 @@
                 const noteHtml = field.note ? `<p class="text-[11px] font-semibold text-charcoal/65">${escapeHtml(field.note)}</p>` : '';
                 const isProductField = field.type === 'select' || field.label.toLowerCase().includes('produk') || field.label.toLowerCase().includes('barang');
                 const imgHtml = field.image
-                    ? `<div class="pt-1 flex justify-center"><img src="${escapeHtml(field.image)}" alt="${escapeHtml(field.label)}" class="mx-auto max-w-[260px] max-h-64 w-auto object-contain rounded-2xl shadow-soft bg-white p-1.5 border border-coral/15"></div>`
+                    ? `<div class="pt-1 flex justify-center"><img src="${escapeHtml(field.image)}" alt="${escapeHtml(field.label)}" class="w-full h-auto rounded-2xl shadow-soft border border-coral/15"></div>`
                     : (isProductField ? `<div class="mx-auto w-full max-w-[240px] h-28 rounded-2xl border-2 border-dashed border-coral/30 bg-cream-field/70 flex flex-col items-center justify-center text-charcoal/45 p-2"><span class="text-xl">🖼️</span><span class="text-[10px] font-bold text-center">Slot Foto Produk (Kosong)</span></div>` : '');
                 const id = `field_${idx}`;
 
