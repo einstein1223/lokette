@@ -32,11 +32,18 @@ export default async function handler(req, res) {
         const twitter = (body.twitter || findAnswer(['twitter', 'sosmed', 'ig', 'username']) || '-').toString().trim();
         const hp = (body.hp || findAnswer(['hp', 'wa', 'whatsapp', 'telp', 'telepon']) || '-').toString().trim();
         const qtyParts = [];
-        const prod = findAnswer(['produk', 'barang', 'item']);
-        const q = (body.qty || findAnswer(['jumlah', 'qty', 'pesanan'])).toString().trim();
-        if (prod) qtyParts.push(prod);
-        if (q) qtyParts.push(`Qty: ${q}`);
-        const qty = qtyParts.length > 0 ? qtyParts.join(' • ') : '-';
+        if (answers) {
+            for (const [k, v] of Object.entries(answers)) {
+                const kl = k.toLowerCase();
+                const val = (v || '').toString().trim();
+                if (!val) continue;
+                const isMetaField = ['nama', 'name', 'twitter', 'sosmed', 'ig', 'username', 'hp', 'wa', 'whatsapp', 'telp', 'telepon', 'pembayaran', 'bayar', 'metode', 'bukti'].some(kw => kl.includes(kw));
+                if (!isMetaField) {
+                    qtyParts.push(`${k}: ${val}`);
+                }
+            }
+        }
+        const qty = qtyParts.length > 0 ? qtyParts.join(' | ') : ((body.qty || '-').toString().trim() || '-');
         const payment = (body.payment || findAnswer(['pembayaran', 'bayar', 'metode']) || '-').toString().trim();
         const buktiBase64 = (body.buktiBase64 || '').toString();
         const buktiName = (body.buktiName || 'bukti-transfer.jpg').toString();
