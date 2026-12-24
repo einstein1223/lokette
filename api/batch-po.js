@@ -29,7 +29,7 @@ function parseCsvLine(line) {
 
 async function readBatchPoFromSheet() {
     try {
-        const url = `https://docs.google.com/spreadsheets/d/${RESI_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=BatchPO&_t=${Date.now()}`;
+        const url = `https://docs.google.com/spreadsheets/d/${RESI_SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=BatchPO&_t=${Date.now()}`;
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 5000);
         const resp = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
@@ -73,6 +73,7 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
     if (req.method === 'OPTIONS') {

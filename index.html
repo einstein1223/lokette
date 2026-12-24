@@ -241,15 +241,15 @@
                 </a>
 
                 <!-- Navigasi Desktop (Muncul di layar md ke atas) -->
-                <div class="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-extrabold text-charcoal">
-                    <a href="#cek-status" class="hover:text-coral transition-colors">Cek Status PO</a>
-                    <a href="#batch-aktif" class="hover:text-coral transition-colors">Jadwal Batch</a>
-                    <a href="po.html" id="navFormPoLink" class="hover:text-coral transition-colors">Form PO</a>
-                    <a href="#cek-kurs" class="hover:text-coral transition-colors">Cek Kurs</a>
-                    <a href="#official-links" class="hover:text-coral transition-colors">Link Resmi</a>
-                    <a href="#faq-section" class="hover:text-coral transition-colors">FAQ</a>
-                    <a href="#contact-admin" class="hover:text-coral transition-colors">Contact Admin</a>
-                    <button onclick="openPoModal()" class="bg-cream-input hover:bg-coral hover:text-white text-coral px-4 py-2 rounded-full transition-bounce flex items-center gap-1.5 text-xs font-extrabold cursor-pointer">
+                <div class="hidden md:flex items-center gap-3.5 lg:gap-5 text-[13px] font-extrabold text-charcoal whitespace-nowrap">
+                    <a href="#cek-status" class="hover:text-coral transition-colors whitespace-nowrap">Cek Resi</a>
+                    <a href="#batch-aktif" class="hover:text-coral transition-colors whitespace-nowrap">Batch PO</a>
+                    <a href="po.html" id="navFormPoLink" class="hover:text-coral transition-colors whitespace-nowrap">Form PO</a>
+                    <a href="#cek-kurs" class="hover:text-coral transition-colors whitespace-nowrap">Cek Kurs</a>
+                    <a href="#official-links" class="hover:text-coral transition-colors whitespace-nowrap">Link Resmi</a>
+                    <a href="#faq-section" class="hover:text-coral transition-colors whitespace-nowrap">FAQ</a>
+                    <a href="#contact-admin" class="hover:text-coral transition-colors whitespace-nowrap">Admin</a>
+                    <button onclick="openPoModal()" class="bg-cream-input hover:bg-coral hover:text-white text-coral px-3.5 py-2 rounded-full transition-bounce flex items-center gap-1.5 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0">
                         <span>Daftar Batch PO</span>
                     </button>
                 </div>
@@ -1343,7 +1343,7 @@
 
         async function loadBatchPoFromDb() {
             try {
-                const resp = await fetch('api/batch-po');
+                const resp = await fetch(`api/batch-po?_t=${Date.now()}`, { cache: 'no-store' });
                 if (!resp.ok) return;
                 const json = await resp.json().catch(() => null);
                 if (json && json.source === 'db' && Array.isArray(json.data) && json.data.length > 0) {
