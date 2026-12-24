@@ -17,19 +17,35 @@ export default async function handler(req, res) {
 
     try {
         const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-        const nama = (body.nama || '').toString().trim();
-        const twitter = (body.twitter || '').toString().trim();
-        const hp = (body.hp || '').toString().trim();
-        const qty = (body.qty || '-').toString().trim();
-        const payment = (body.payment || '').toString().trim();
+        const answers = body.answers && typeof body.answers === 'object' ? body.answers : null;
+
+        const findAnswer = (keywords) => {
+            if (!answers) return '';
+            for (const [k, v] of Object.entries(answers)) {
+                const kl = k.toLowerCase();
+                if (keywords.some(kw => kl.includes(kw))) return (v || '').toString().trim();
+            }
+            return '';
+        };
+
+        const nama = (body.nama || findAnswer(['nama', 'name'])).toString().trim();
+        const twitter = (body.twitter || findAnswer(['twitter', 'sosmed', 'ig', 'username']) || '-').toString().trim();
+        const hp = (body.hp || findAnswer(['hp', 'wa', 'whatsapp', 'telp', 'telepon']) || '-').toString().trim();
+        const qtyParts = [];
+        const prod = findAnswer(['produk', 'barang', 'item']);
+        const q = (body.qty || findAnswer(['jumlah', 'qty', 'pesanan'])).toString().trim();
+        if (prod) qtyParts.push(prod);
+        if (q) qtyParts.push(`Qty: ${q}`);
+        const qty = qtyParts.length > 0 ? qtyParts.join(' • ') : '-';
+        const payment = (body.payment || findAnswer(['pembayaran', 'bayar', 'metode']) || '-').toString().trim();
         const buktiBase64 = (body.buktiBase64 || '').toString();
         const buktiName = (body.buktiName || 'bukti-transfer.jpg').toString();
         const buktiType = (body.buktiType || 'image/jpeg').toString();
 
-        if (!nama || !twitter || !hp || !payment || !buktiBase64) {
+        if (!nama && !answers) {
             return res.status(400).json({
                 status: 400,
-                message: 'Semua field wajib (Nama, Twitter, No. HP, Pembayaran, Bukti Transfer) harus diisi.'
+                message: 'Data form tidak boleh kosong.'
             });
         }
 
