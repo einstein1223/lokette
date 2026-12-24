@@ -7,30 +7,16 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    screens: { 'xs': '420px' },
                     colors: {
-                        cream: {
-                            bg: '#FDF3E6',
-                            card: '#FFFDFA',
-                            field: '#F8EFE6',
-                            input: '#FCF3EC',
-                            blob: '#FAE4B7'
-                        },
-                        coral: {
-                            DEFAULT: '#F0645A',
-                            light: '#F4796B',
-                            dark: '#D95046',
-                        },
-                        sunny: {
-                            DEFAULT: '#F9D367',
-                            light: '#FBE08A'
-                        },
+                        cream: { bg: '#FDF3E6', card: '#FFFDFA', field: '#F8EFE6', input: '#FCF3EC', blob: '#FAE4B7' },
+                        coral: { DEFAULT: '#F0645A', light: '#F4796B', dark: '#D95046' },
+                        sunny: { DEFAULT: '#F9D367' },
                         charcoal: '#3E3A37'
                     },
                     fontFamily: {
@@ -38,9 +24,9 @@
                         logo: ['Fredoka', 'sans-serif'],
                     },
                     boxShadow: {
-                        'soft': '0 8px 25px -4px rgba(210, 165, 130, 0.18), 0 4px 10px -2px rgba(210, 165, 130, 0.1)',
-                        'card': '0 14px 35px -5px rgba(205, 160, 125, 0.24)',
-                        'pill': '0 6px 18px -2px rgba(240, 100, 90, 0.38)',
+                        'soft': '0 6px 20px -4px rgba(210, 165, 130, 0.16)',
+                        'card': '0 12px 30px -5px rgba(205, 160, 125, 0.22)',
+                        'pill': '0 6px 16px -2px rgba(240, 100, 90, 0.35)',
                     }
                 }
             }
@@ -48,209 +34,149 @@
     </script>
 
     <style>
-        html { scroll-behavior: smooth; }
         body {
             background-color: #FDF3E6;
             font-family: 'Nunito', sans-serif;
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
         }
-        ::-webkit-scrollbar { width: 7px; }
-        ::-webkit-scrollbar-track { background: #FDF3E6; }
-        ::-webkit-scrollbar-thumb { background: #F4796B; border-radius: 10px; }
-        .transition-bounce { transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .transition-bounce { transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
     </style>
 </head>
-<body class="text-charcoal min-h-screen relative selection:bg-coral selection:text-white">
-
-    <!-- Dekorasi Background -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-        <div class="absolute -top-24 -left-24 w-72 h-72 bg-cream-blob/60 rounded-full blur-3xl"></div>
-        <div class="absolute top-1/3 -right-24 w-80 h-80 bg-coral/10 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-24 left-1/4 w-96 h-96 bg-sunny/25 rounded-full blur-3xl"></div>
-    </div>
+<body class="text-charcoal min-h-screen selection:bg-coral selection:text-white">
 
     <!-- Header Navigation -->
-    <header class="w-full max-w-2xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between gap-3">
-        <a href="index.html" class="inline-flex items-center select-none group" title="Lokette">
-            <img src="logo_lokette.png" alt="Logo Lokette" class="h-8 sm:h-10 w-auto object-contain group-hover:scale-105 transition-transform">
+    <header class="w-full max-w-xl mx-auto px-4 pt-4 pb-1 flex items-center justify-between gap-3">
+        <a href="index.html" class="inline-flex items-center select-none" title="Lokette">
+            <img src="logo_lokette.png" alt="Logo Lokette" class="h-8 sm:h-9 w-auto object-contain">
         </a>
-        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-charcoal/80 hover:text-coral bg-cream-card px-3.5 py-2 rounded-full shadow-soft border border-coral/15 transition-colors">
+        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-charcoal/80 hover:text-coral bg-cream-card px-3.5 py-2 rounded-full shadow-soft border border-coral/15 transition-colors">
             <span>←</span>
-            <span>Kembali ke Beranda</span>
+            <span>Beranda</span>
         </a>
     </header>
 
-    <!-- Main Container -->
-    <main class="w-full max-w-2xl mx-auto px-4 py-4 pb-16 space-y-5">
+    <!-- Main Container (Ringan & Cepat Diisi) -->
+    <main class="w-full max-w-xl mx-auto px-4 py-3 pb-14 space-y-3.5">
 
         <!-- Loading State -->
-        <div id="loadingBox" class="bg-cream-card rounded-3xl shadow-card p-8 text-center space-y-2 border border-white">
-            <div class="w-8 h-8 border-4 border-coral/30 border-t-coral rounded-full animate-spin mx-auto"></div>
-            <p class="text-xs sm:text-sm font-bold text-charcoal/70">Memuat pengaturan form dari Spreadsheet...</p>
+        <div id="loadingBox" class="bg-cream-card rounded-3xl shadow-card p-6 text-center space-y-2 border border-white">
+            <div class="w-7 h-7 border-4 border-coral/30 border-t-coral rounded-full animate-spin mx-auto"></div>
+            <p class="text-xs font-bold text-charcoal/70">Memuat form...</p>
         </div>
 
-        <!-- Closed State (Jika Aktifkan Form = OFF di Spreadsheet) -->
-        <section id="closedCard" class="hidden bg-cream-card rounded-3xl shadow-card border-t-8 border-coral p-6 sm:p-8 text-center space-y-3">
-            <p class="text-3xl">✨</p>
-            <h1 id="closedTitle" class="font-logo text-2xl sm:text-3xl font-bold text-charcoal">FORM PRE-ORDER LOKETTE</h1>
-            <p class="text-sm sm:text-base font-extrabold text-coral">PO nya sudah close yaa, terima kasih✨</p>
-            <p class="text-xs font-semibold text-charcoal/65">Nantikan batch pre-order berikutnya atau cek status paketmu di halaman utama.</p>
-            <div class="pt-2">
-                <a href="index.html" class="inline-block bg-coral hover:bg-coral-dark text-white text-xs sm:text-sm font-extrabold px-6 py-3 rounded-full shadow-pill transition-colors">
-                    Cek Resi &amp; Batch Aktif
-                </a>
-            </div>
+        <!-- Closed State -->
+        <section id="closedCard" class="hidden bg-cream-card rounded-3xl shadow-card border-t-8 border-coral p-6 text-center space-y-3">
+            <p class="text-2xl">✨</p>
+            <h1 id="closedTitle" class="font-logo text-2xl font-bold text-charcoal">FORM PRE-ORDER LOKETTE</h1>
+            <p class="text-sm font-extrabold text-coral">PO nya sudah close yaa, terima kasih✨</p>
+            <a href="index.html" class="inline-block bg-coral hover:bg-coral-dark text-white text-xs font-extrabold px-6 py-2.5 rounded-full shadow-pill transition-colors">
+                Cek Resi &amp; Batch Aktif
+            </a>
         </section>
 
         <!-- Active Form Wrapper -->
-        <div id="activeFormWrapper" class="hidden space-y-5">
+        <div id="activeFormWrapper" class="hidden space-y-3.5">
 
-            <!-- Banner & Judul Form -->
-            <section class="bg-cream-card rounded-3xl shadow-card border-t-8 border-coral overflow-hidden p-5 sm:p-7 space-y-3">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-coral/15 text-coral">BY LOKETTE GO</span>
-                    <span id="formCloseBadge" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">Open Pre-Order</span>
+            <!-- Header Ringkas Form -->
+            <section class="bg-cream-card rounded-3xl shadow-card border-t-8 border-coral p-4 sm:p-5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-coral/15 text-coral">BY LOKETTE GO</span>
+                    <span id="formCloseBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Open Pre-Order</span>
                 </div>
-
-                <h1 id="formTitle" class="font-logo text-2xl sm:text-3xl font-bold text-charcoal leading-tight">
+                <h1 id="formTitle" class="font-logo text-xl sm:text-2xl font-bold text-charcoal leading-tight">
                     FORM PRE-ORDER LOKETTE
                 </h1>
-
-                <p id="formSubtitle" class="text-xs sm:text-sm text-charcoal/75 font-bold leading-relaxed">
+                <p id="formSubtitle" class="text-xs text-charcoal/75 font-bold">
                     GO Dom Batam • Shipping Sea Cargo • Rate Rp 2.800
                 </p>
+
+                <!-- TNC Ringkas (Bisa Buka/Tutup agar tidak menuh-menuhin layar) -->
+                <details class="bg-cream-field rounded-2xl px-3.5 py-2.5 text-xs">
+                    <summary class="font-extrabold text-coral cursor-pointer select-none flex items-center justify-between">
+                        <span>📌 Baca Syarat &amp; Ketentuan (TNC) &amp; Link Grup</span>
+                        <span class="text-[10px] text-charcoal/50">Klik untuk buka</span>
+                    </summary>
+                    <div class="mt-2.5 pt-2.5 border-t border-cream-blob space-y-1.5 text-[11px] font-semibold text-charcoal/80 leading-relaxed">
+                        <p>1. PO China via Sea Cargo (estimasi 3–4 minggu setelah kirim dari warehouse China). NO TAX (FTZ Batam).</p>
+                        <p>2. Bisa DP (Harga Bersih China) atau Fullpay. Pelunasan Fee GO + Ongkir Sea Cargo saat barang tiba di Batam.</p>
+                        <p>3. <strong>NO CANCEL.</strong> Isi form = FIX ORDER. Belum termasuk ongkir domestik &amp; packing ke alamat tujuan.</p>
+                        <p class="pt-1 flex flex-wrap gap-2">
+                            <a href="https://chat.whatsapp.com/KOBiRHnqzvvH6ImjgVSTAw?mode=gi_t" target="_blank" rel="noopener noreferrer" class="text-coral underline font-extrabold">Grup WA GO</a>
+                            <span>•</span>
+                            <a href="https://whatsapp.com/channel/0029VbDdYxoDuMRXsSvTXe09" target="_blank" rel="noopener noreferrer" class="text-coral underline font-extrabold">Channel Real Pict</a>
+                            <span>•</span>
+                            <a href="https://wa.me/6281374300817" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline font-extrabold">WA Admin (Annissa)</a>
+                        </p>
+                    </div>
+                </details>
             </section>
 
-            <!-- TNC PRE-ORDER -->
-            <section class="bg-cream-card rounded-3xl shadow-soft p-5 sm:p-7 space-y-3 border border-coral/10">
-                <h2 class="font-logo text-lg sm:text-xl font-bold text-coral flex items-center gap-2">
-                    <span>📌</span>
-                    <span>TNC PRE-ORDER (PLEASE READ)</span>
-                </h2>
-
-                <ol class="list-decimal list-outside pl-5 space-y-2 text-xs sm:text-sm font-semibold text-charcoal/85 leading-relaxed">
-                    <li>Ini adalah PO dari China. Estimasi barang sampai di Batam adalah <strong>3 - 4 minggu</strong> melalui jalur Sea Cargo (estimasi dihitung setelah barang dikirim dari warehouse China).</li>
-                    <li>Rincian harga total adalah: <strong>Harga Bersih China + Fee GO + Ongkir Sea Cargo</strong>.</li>
-                    <li><strong>NO TAX (Bebas Pajak)</strong> karena pengiriman tujuan Batam termasuk kawasan Free Trade Zone (FTZ). Tidak akan ada tagihan bea cukai tambahan saat barang sampai di Indonesia.</li>
-                    <li>Pembayaran bisa dilakukan dengan sistem <strong>DP</strong> atau langsung <strong>Full Payment</strong>. Pelunasan untuk Fee GO + Ongkir Sea Cargo dibayarkan saat barang sudah mendarat di Batam.</li>
-                    <li><strong>BISA CICIL DP SAMPAI TANGGAL CLOSE PO</strong>, harap konfirmasi setelah transfer.</li>
-                    <li>Jika membeli lebih dari 1 pcs, nominal pembayaran dikalikan dengan jumlah pesanan.</li>
-                    <li><strong>NO CANCEL.</strong> Mengisi form = FIX ORDER! Silakan langsung melakukan pembayaran dan upload bukti transfer.</li>
-                    <li>Harga total <strong>TIDAK</strong> termasuk ongkos kirim dari Batam ke domisili masing-masing &amp; biaya packing pengiriman domestik.</li>
-                    <li>Tracking resi bisa dilakukan di website <strong>lokette.web.id</strong> saat barang sudah OTW Batam.</li>
-                    <li>
-                        Gabung Grup WhatsApp GO:
-                        <a href="https://chat.whatsapp.com/KOBiRHnqzvvH6ImjgVSTAw?mode=gi_t" target="_blank" rel="noopener noreferrer" class="text-coral underline font-extrabold hover:text-coral-dark">Klik di sini</a>
-                    </li>
-                    <li>
-                        Real pict produk di Channel WhatsApp:
-                        <a href="https://whatsapp.com/channel/0029VbDdYxoDuMRXsSvTXe09" target="_blank" rel="noopener noreferrer" class="text-coral underline font-extrabold hover:text-coral-dark">Klik di sini</a>
-                    </li>
-                </ol>
-            </section>
-
-            <!-- Rekening Pembayaran & Contact Person -->
-            <section class="bg-cream-card rounded-3xl shadow-soft p-5 sm:p-7 space-y-5 border border-coral/10">
-                <div>
-                    <h2 class="font-logo text-lg sm:text-xl font-bold text-charcoal mb-2 flex items-center gap-2">
-                        <span>💳</span>
-                        <span>REKENING PEMBAYARAN</span>
-                    </h2>
-                    <p id="formPaymentInfo" class="text-xs font-bold text-charcoal/70 mb-3">BCA: 3802049291 • Seabank: 901426046328 • Spay: 083849387128 (a.n. Annissa)</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <div class="bg-cream-field rounded-2xl p-3.5 flex flex-col justify-between gap-2">
-                            <div>
-                                <p class="text-[11px] font-extrabold text-coral uppercase">💵 BCA</p>
-                                <p class="text-sm font-extrabold text-charcoal tracking-wide">3802049291</p>
-                                <p class="text-xs font-bold text-charcoal/70">a.n. Annissa</p>
-                            </div>
-                            <button type="button" onclick="copyText('3802049291', 'No. Rek BCA disalin!')" class="text-xs font-extrabold bg-white hover:bg-coral hover:text-white text-coral py-1.5 px-3 rounded-xl shadow-2xs transition-colors cursor-pointer">Salin Rekening</button>
-                        </div>
-                        <div class="bg-cream-field rounded-2xl p-3.5 flex flex-col justify-between gap-2">
-                            <div>
-                                <p class="text-[11px] font-extrabold text-coral uppercase">💵 ShopeePay</p>
-                                <p class="text-sm font-extrabold text-charcoal tracking-wide">083849387128</p>
-                                <p class="text-xs font-bold text-charcoal/70">a.n. Annissa</p>
-                            </div>
-                            <button type="button" onclick="copyText('083849387128', 'Nomor ShopeePay disalin!')" class="text-xs font-extrabold bg-white hover:bg-coral hover:text-white text-coral py-1.5 px-3 rounded-xl shadow-2xs transition-colors cursor-pointer">Salin Nomor</button>
-                        </div>
-                        <div class="bg-cream-field rounded-2xl p-3.5 flex flex-col justify-between gap-2">
-                            <div>
-                                <p class="text-[11px] font-extrabold text-coral uppercase">💵 Seabank</p>
-                                <p class="text-sm font-extrabold text-charcoal tracking-wide">901426046328</p>
-                                <p class="text-xs font-bold text-charcoal/70">a.n. Annissa</p>
-                            </div>
-                            <button type="button" onclick="copyText('901426046328', 'No. Rek Seabank disalin!')" class="text-xs font-extrabold bg-white hover:bg-coral hover:text-white text-coral py-1.5 px-3 rounded-xl shadow-2xs transition-colors cursor-pointer">Salin Rekening</button>
-                        </div>
-                    </div>
+            <!-- Info Pembayaran & QRIS Ringkas -->
+            <section class="bg-cream-card rounded-3xl shadow-soft p-4 sm:p-5 space-y-3 border border-coral/10">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-logo text-base font-bold text-charcoal">💳 Rekening Pembayaran</h2>
+                    <span class="text-[10px] font-bold text-charcoal/60">Klik untuk salin</span>
+                </div>
+                <p id="formPaymentInfo" class="hidden"></p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="copyText('3802049291', 'No. Rek BCA (3802049291) disalin!')" class="bg-cream-field hover:bg-coral/10 rounded-2xl p-2.5 text-left transition-colors cursor-pointer">
+                        <p class="text-[10px] font-extrabold text-coral">BCA</p>
+                        <p class="text-xs font-extrabold text-charcoal truncate">3802049291</p>
+                        <p class="text-[10px] font-bold text-charcoal/60">a.n. Annissa</p>
+                    </button>
+                    <button type="button" onclick="copyText('083849387128', 'ShopeePay (083849387128) disalin!')" class="bg-cream-field hover:bg-coral/10 rounded-2xl p-2.5 text-left transition-colors cursor-pointer">
+                        <p class="text-[10px] font-extrabold text-coral">ShopeePay</p>
+                        <p class="text-xs font-extrabold text-charcoal truncate">083849387128</p>
+                        <p class="text-[10px] font-bold text-charcoal/60">a.n. Annissa</p>
+                    </button>
+                    <button type="button" onclick="copyText('901426046328', 'Seabank (901426046328) disalin!')" class="bg-cream-field hover:bg-coral/10 rounded-2xl p-2.5 text-left transition-colors cursor-pointer">
+                        <p class="text-[10px] font-extrabold text-coral">Seabank</p>
+                        <p class="text-xs font-extrabold text-charcoal truncate">901426046328</p>
+                        <p class="text-[10px] font-bold text-charcoal/60">a.n. Annissa</p>
+                    </button>
                 </div>
 
-                <div>
-                    <h3 class="font-logo text-base font-bold text-charcoal mb-2 flex items-center gap-2">
-                        <span>📱</span>
-                        <span>QRIS LOKETTE</span>
-                    </h3>
-                    <div class="bg-cream-field rounded-2xl p-4 text-center">
-                        <img id="qrisImage" src="" alt="Lokette QRIS" class="hidden mx-auto max-w-[260px] w-full rounded-2xl shadow-soft bg-white p-1.5">
-                        <div id="qrisEmptyBox" class="mx-auto max-w-[260px] aspect-square rounded-2xl border-2 border-dashed border-coral/35 bg-white/75 flex flex-col items-center justify-center p-4 text-charcoal/50">
-                            <span class="text-3xl mb-1.5">🖼️</span>
-                            <p class="text-xs font-extrabold">Slot Foto QRIS (Kosong)</p>
-                            <p class="text-[10px] font-semibold mt-0.5">Tambahkan baris QRIS di Sheet FormConfig jika ingin menampilkan gambar</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div>
-                    <h3 class="font-logo text-base font-bold text-charcoal mb-2 flex items-center gap-2">
-                        <span>📞</span>
-                        <span>CONTACT PERSON</span>
-                    </h3>
-                    <div class="flex flex-wrap gap-2.5">
-                        <a href="https://wa.me/6281374300817" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition-colors">
-                            <span>💬</span>
-                            <span>081374300817 (Annissa)</span>
-                        </a>
-                        <a href="https://wa.me/6289505626897" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition-colors">
-                            <span>💬</span>
-                            <span>089505626897 (Lokette)</span>
-                        </a>
+                <!-- Slot QRIS (Kosong jika tidak diisi di FormConfig) -->
+                <div class="bg-cream-field rounded-2xl p-3 text-center">
+                    <img id="qrisImage" src="" alt="Lokette QRIS" class="hidden mx-auto max-w-[220px] w-full rounded-xl shadow-soft bg-white p-1">
+                    <div id="qrisEmptyBox" class="mx-auto max-w-[220px] h-28 rounded-xl border-2 border-dashed border-coral/35 bg-white/75 flex flex-col items-center justify-center p-3 text-charcoal/50">
+                        <span class="text-xl mb-0.5">🖼️</span>
+                        <p class="text-[11px] font-extrabold">Slot Foto QRIS (Kosong)</p>
                     </div>
                 </div>
             </section>
 
-            <!-- Form Pemesanan Dinamis dari Spreadsheet FormConfig -->
-            <form id="poForm" class="space-y-4" novalidate>
-                <div id="dynamicFieldsContainer" class="space-y-4"></div>
+            <!-- Form Pemesanan Dinamis -->
+            <form id="poForm" class="space-y-3" novalidate>
+                <div id="dynamicFieldsContainer" class="space-y-3"></div>
 
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-                    <button id="submitBtn" type="submit" class="transition-bounce bg-coral hover:bg-coral-dark active:scale-95 text-white font-extrabold text-sm sm:text-base px-8 py-3.5 rounded-full shadow-pill cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <button id="submitBtn" type="submit" class="flex-1 transition-bounce bg-coral hover:bg-coral-dark active:scale-95 text-white font-extrabold text-sm px-6 py-3.5 rounded-full shadow-pill cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                         Kirim Pesanan
                     </button>
-                    <button type="button" onclick="resetPoForm()" class="text-xs sm:text-sm font-extrabold text-charcoal/60 hover:text-coral px-4 py-2.5 rounded-full transition-colors cursor-pointer">
-                        Bersihkan Form
+                    <button type="button" onclick="resetPoForm()" class="text-xs font-extrabold text-charcoal/60 hover:text-coral px-3 py-2.5 rounded-full transition-colors cursor-pointer">
+                        Reset
                     </button>
                 </div>
             </form>
 
             <!-- Ringkasan Setelah Submit -->
-            <section id="successCard" class="hidden bg-cream-card rounded-3xl shadow-card border-t-8 border-emerald-500 p-5 sm:p-7 space-y-4">
+            <section id="successCard" class="hidden bg-cream-card rounded-3xl shadow-card border-t-8 border-emerald-500 p-5 space-y-3">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-extrabold">✓</span>
+                    <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold">✓</span>
                     <div>
-                        <h2 class="font-logo text-xl font-bold text-charcoal">Pesanan Berhasil Dicatat!</h2>
-                        <p id="successSubtitle" class="text-xs font-semibold text-charcoal/70">Data kamu sudah diterima.</p>
+                        <h2 class="font-logo text-lg font-bold text-charcoal">Pesanan Terkirim!</h2>
+                        <p id="successSubtitle" class="text-xs font-semibold text-charcoal/70">Data pesanan kamu sudah tersimpan.</p>
                     </div>
                 </div>
-
-                <div id="summaryDetails" class="bg-cream-field rounded-2xl p-4 space-y-1.5 text-xs sm:text-sm font-bold text-charcoal"></div>
-
-                <div class="flex flex-col sm:flex-row gap-2.5">
-                    <a id="waConfirmBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-6 py-3.5 rounded-full shadow-soft transition-colors">
-                        💬 Kirim Konfirmasi ke WhatsApp Admin
+                <div id="summaryDetails" class="bg-cream-field rounded-2xl p-3.5 space-y-1 text-xs font-bold text-charcoal"></div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <a id="waConfirmBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-full shadow-soft transition-colors">
+                        💬 Kirim Konfirmasi ke WA Admin
                     </a>
-                    <button type="button" onclick="editAgain()" class="bg-cream-field hover:bg-cream-blob text-charcoal font-extrabold text-sm px-5 py-3.5 rounded-full transition-colors cursor-pointer">
-                        Isi Pesanan Lagi
+                    <button type="button" onclick="editAgain()" class="bg-cream-field hover:bg-cream-blob text-charcoal font-extrabold text-xs sm:text-sm px-4 py-3 rounded-full transition-colors cursor-pointer">
+                        Order Lagi
                     </button>
                 </div>
             </section>
@@ -259,7 +185,7 @@
     </main>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-charcoal text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 max-w-[90vw]">
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-charcoal text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 max-w-[90vw]">
         <span class="w-2 h-2 rounded-full bg-sunny shrink-0"></span>
         <span id="toastMsg"></span>
     </div>
@@ -275,25 +201,17 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.add('opacity-0', 'pointer-events-none');
-            }, 3000);
+            }, 2600);
         }
 
         function copyText(text, successMsg) {
-            navigator.clipboard.writeText(text).then(() => {
-                showToast(successMsg);
-            }).catch(() => {
-                showToast('Gagal menyalin teks.');
-            });
+            navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => showToast('Gagal menyalin.'));
         }
 
         function escapeHtml(str) {
             return String(str || '').replace(/[&<>"']/g, m => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[m]));
-        }
-
-        function escapeFormAttr(str) {
-            return escapeHtml(str);
         }
 
         function renderFormFromConfig(cfg) {
@@ -315,6 +233,7 @@
             document.getElementById('formSubtitle').textContent = cfg.subtitle || '';
             document.getElementById('formCloseBadge').textContent = cfg.closePo || 'Open Pre-Order';
             document.getElementById('formPaymentInfo').textContent = cfg.paymentInfo || '';
+
             const qrisImgEl = document.getElementById('qrisImage');
             const qrisEmptyEl = document.getElementById('qrisEmptyBox');
             if (qrisImgEl && qrisEmptyEl) {
@@ -332,31 +251,29 @@
             const container = document.getElementById('dynamicFieldsContainer');
             container.innerHTML = (cfg.fields || []).map((field, idx) => {
                 const reqBadge = field.required ? '<span class="text-coral">*</span>' : '';
-                const noteHtml = field.note ? `<p class="text-xs font-semibold text-charcoal/70">${escapeHtml(field.note)}</p>` : '';
+                const noteHtml = field.note ? `<p class="text-[11px] font-semibold text-charcoal/65">${escapeHtml(field.note)}</p>` : '';
                 const isProductField = field.type === 'select' || field.label.toLowerCase().includes('produk') || field.label.toLowerCase().includes('barang');
                 const imgHtml = field.image
-                    ? `<div class="pt-1"><img src="${escapeFormAttr(field.image)}" alt="${escapeHtml(field.label)}" class="w-full max-w-xs rounded-2xl shadow-soft border border-coral/15"></div>`
-                    : (isProductField ? `<div class="w-full max-w-xs h-36 rounded-2xl border-2 border-dashed border-coral/30 bg-cream-field/70 flex flex-col items-center justify-center text-charcoal/45 p-3"><span class="text-2xl mb-1">🖼️</span><span class="text-[11px] font-bold text-center">Foto Produk (Kosong — isi link di kolom F Sheet FormConfig)</span></div>` : '');
+                    ? `<div class="pt-1"><img src="${escapeHtml(field.image)}" alt="${escapeHtml(field.label)}" class="w-full max-w-[240px] rounded-2xl shadow-soft border border-coral/15"></div>`
+                    : (isProductField ? `<div class="w-full max-w-[240px] h-28 rounded-2xl border-2 border-dashed border-coral/30 bg-cream-field/70 flex flex-col items-center justify-center text-charcoal/45 p-2"><span class="text-xl">🖼️</span><span class="text-[10px] font-bold text-center">Slot Foto Produk (Kosong)</span></div>` : '');
                 const id = `field_${idx}`;
 
                 if (field.type === 'textarea') {
                     return `
-                        <div class="bg-cream-card rounded-3xl shadow-soft p-5 sm:p-6 space-y-2 border border-coral/10">
-                            <label for="${id}" class="block text-sm sm:text-base font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</label>
-                            ${noteHtml}
-                            ${imgHtml}
-                            <textarea id="${id}" rows="3" placeholder="${escapeHtml(field.note || field.label)}" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-charcoal outline-none transition-all"></textarea>
+                        <div class="bg-cream-card rounded-2xl shadow-soft p-4 space-y-1.5 border border-coral/10">
+                            <label for="${id}" class="block text-sm font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</label>
+                            ${noteHtml}${imgHtml}
+                            <textarea id="${id}" rows="2" placeholder="${escapeHtml(field.note || field.label)}" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold text-charcoal outline-none transition-all"></textarea>
                         </div>`;
                 }
 
                 if (field.type === 'select') {
                     const opts = (field.options || []).map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
                     return `
-                        <div class="bg-cream-card rounded-3xl shadow-soft p-5 sm:p-6 space-y-2 border border-coral/10">
-                            <label for="${id}" class="block text-sm sm:text-base font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</label>
-                            ${noteHtml}
-                            ${imgHtml}
-                            <select id="${id}" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-charcoal outline-none transition-all cursor-pointer">
+                        <div class="bg-cream-card rounded-2xl shadow-soft p-4 space-y-1.5 border border-coral/10">
+                            <label for="${id}" class="block text-sm font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</label>
+                            ${noteHtml}${imgHtml}
+                            <select id="${id}" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold text-charcoal outline-none transition-all cursor-pointer">
                                 <option value="">-- Pilih ${escapeHtml(field.label)} --</option>
                                 ${opts}
                             </select>
@@ -367,48 +284,46 @@
                     const opts = (field.options || []).map(o => `
                         <label class="cursor-pointer">
                             <input type="radio" name="radio_${idx}" value="${escapeHtml(o)}" class="peer sr-only">
-                            <div class="peer-checked:bg-coral peer-checked:text-white peer-checked:border-coral bg-cream-field border-2 border-transparent rounded-2xl px-4 py-3 text-center text-sm font-extrabold text-charcoal transition-all hover:border-coral/40">
+                            <div class="peer-checked:bg-coral peer-checked:text-white bg-cream-field rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-extrabold text-charcoal transition-all hover:bg-coral/15">
                                 ${escapeHtml(o)}
                             </div>
                         </label>`).join('');
                     return `
-                        <div class="bg-cream-card rounded-3xl shadow-soft p-5 sm:p-6 space-y-3 border border-coral/10">
+                        <div class="bg-cream-card rounded-2xl shadow-soft p-4 space-y-2 border border-coral/10">
                             <div>
-                                <p class="text-sm sm:text-base font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</p>
+                                <p class="text-sm font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</p>
                                 ${noteHtml}
                             </div>
                             ${imgHtml}
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${opts}</div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${opts}</div>
                         </div>`;
                 }
 
                 if (field.type === 'file') {
                     return `
-                        <div class="bg-cream-card rounded-3xl shadow-soft p-5 sm:p-6 space-y-3 border border-coral/10">
+                        <div class="bg-cream-card rounded-2xl shadow-soft p-4 space-y-2 border border-coral/10">
                             <div>
-                                <label for="${id}" class="block text-sm sm:text-base font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</label>
+                                <label for="${id}" class="block text-sm font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</label>
                                 ${noteHtml}
                             </div>
                             ${imgHtml}
-                            <label for="${id}" class="flex flex-col items-center justify-center gap-2 w-full bg-cream-field hover:bg-cream-input border-2 border-dashed border-coral/40 rounded-2xl p-5 cursor-pointer transition-colors text-center">
-                                <span class="text-2xl">📎</span>
-                                <span id="${id}_label" class="text-xs sm:text-sm font-extrabold text-coral">Pilih / Upload File</span>
-                                <span class="text-[11px] font-semibold text-charcoal/60">Format gambar atau PDF (maks. 10 MB)</span>
+                            <label for="${id}" class="flex items-center justify-center gap-2 w-full bg-cream-field hover:bg-cream-input border-2 border-dashed border-coral/40 rounded-xl p-3.5 cursor-pointer transition-colors text-center">
+                                <span class="text-lg">📎</span>
+                                <span id="${id}_label" class="text-xs font-extrabold text-coral">Pilih / Upload Bukti Transfer</span>
                                 <input id="${id}" type="file" accept="image/*,.pdf" onchange="onFileChange('${id}')" class="hidden">
                             </label>
                             <div id="${id}_previewWrap" class="hidden pt-1">
-                                <img id="${id}_previewImg" alt="Preview" class="max-h-56 rounded-2xl border border-coral/20 shadow-soft mx-auto hidden">
+                                <img id="${id}_previewImg" alt="Preview" class="max-h-40 rounded-xl border border-coral/20 shadow-soft mx-auto hidden">
                             </div>
                         </div>`;
                 }
 
                 const inputType = ['tel', 'number'].includes(field.type) ? field.type : 'text';
                 return `
-                    <div class="bg-cream-card rounded-3xl shadow-soft p-5 sm:p-6 space-y-2 border border-coral/10">
-                        <label for="${id}" class="block text-sm sm:text-base font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</label>
-                        ${noteHtml}
-                        ${imgHtml}
-                        <input id="${id}" type="${inputType}" placeholder="${escapeHtml(field.note || field.label)}" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-charcoal outline-none transition-all">
+                    <div class="bg-cream-card rounded-2xl shadow-soft p-4 space-y-1.5 border border-coral/10">
+                        <label for="${id}" class="block text-sm font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</label>
+                        ${noteHtml}${imgHtml}
+                        <input id="${id}" type="${inputType}" placeholder="${escapeHtml(field.note || field.label)}" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold text-charcoal outline-none transition-all">
                     </div>`;
             }).join('');
         }
@@ -420,7 +335,7 @@
             const img = document.getElementById(`${id}_previewImg`);
             const file = input?.files?.[0];
             if (!file) {
-                if (lbl) lbl.textContent = 'Pilih / Upload File';
+                if (lbl) lbl.textContent = 'Pilih / Upload Bukti Transfer';
                 if (wrap) wrap.classList.add('hidden');
                 if (img) img.classList.add('hidden');
                 return;
@@ -430,7 +345,7 @@
                 input.value = '';
                 return;
             }
-            if (lbl) lbl.textContent = `File terpilih: ${file.name}`;
+            if (lbl) lbl.textContent = `✓ ${file.name}`;
             if (file.type.startsWith('image/') && wrap && img) {
                 const reader = new FileReader();
                 reader.onload = (e) => {
@@ -445,7 +360,7 @@
         function resetPoForm() {
             document.getElementById('poForm').reset();
             if (activeConfig) renderFormFromConfig(activeConfig);
-            showToast('Form telah dibersihkan.');
+            showToast('Form direset.');
         }
 
         function editAgain() {
@@ -463,7 +378,7 @@
                         const img = new Image();
                         img.onerror = () => resolve({ base64: ev.target.result, name: file.name, type: file.type });
                         img.onload = () => {
-                            const maxDim = 1400;
+                            const maxDim = 1000;
                             let w = img.width, h = img.height;
                             if (w > maxDim || h > maxDim) {
                                 const s = Math.min(maxDim / w, maxDim / h);
@@ -475,7 +390,7 @@
                             canvas.height = h;
                             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                             resolve({
-                                base64: canvas.toDataURL('image/jpeg', 0.82),
+                                base64: canvas.toDataURL('image/jpeg', 0.75),
                                 name: file.name.replace(/\.[^.]+$/, '.jpg'),
                                 type: 'image/jpeg'
                             });
@@ -526,7 +441,7 @@
 
             const btn = document.getElementById('submitBtn');
             btn.disabled = true;
-            btn.textContent = 'Mengirim pesanan...';
+            btn.textContent = 'Mengirim...';
 
             let savedToSheet = false;
             let fileUrl = '';
@@ -554,8 +469,8 @@
             }
 
             document.getElementById('successSubtitle').textContent = savedToSheet
-                ? 'Data pesanan & bukti transfer sudah otomatis tersimpan ke Spreadsheet!'
-                : 'Data pesanan tercatat. Klik tombol di bawah untuk kirim konfirmasi ke WhatsApp Admin.';
+                ? 'Data & bukti transfer otomatis tersimpan ke Spreadsheet!'
+                : 'Data tercatat. Klik tombol di bawah untuk kirim ke WA Admin.';
 
             const summaryHtml = Object.entries(answers).map(([k, v]) =>
                 `<p><span class="text-charcoal/60">${escapeHtml(k)}:</span> ${escapeHtml(v || '-')}</p>`
@@ -572,7 +487,7 @@
             document.getElementById('poForm').classList.add('hidden');
             document.getElementById('successCard').classList.remove('hidden');
             document.getElementById('successCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            showToast(savedToSheet ? 'Pesanan tersimpan ke Spreadsheet!' : 'Data pesanan siap dikirim!');
+            showToast(savedToSheet ? 'Pesanan tersimpan!' : 'Pesanan siap dikirim!');
         });
 
         async function initPoPage() {
