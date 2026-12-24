@@ -98,14 +98,11 @@
                         <span class="text-[11px] bg-white px-2.5 py-0.5 rounded-full shadow-2xs">Lihat Syarat →</span>
                     </button>
 
-                    <div class="bg-cream-field/70 rounded-2xl px-3.5 py-2 text-[11px] font-extrabold flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <a href="https://chat.whatsapp.com/KOBiRHnqzvvH6ImjgVSTAw?mode=gi_t" target="_blank" rel="noopener noreferrer" class="text-coral underline hover:text-coral-dark">Grup WA GO</a>
-                        <span class="text-charcoal/40">•</span>
-                        <a href="https://whatsapp.com/channel/0029VbDdYxoDuMRXsSvTXe09" target="_blank" rel="noopener noreferrer" class="text-coral underline hover:text-coral-dark">Channel Real Pict</a>
-                        <span class="text-charcoal/40">•</span>
-                        <a href="https://wa.me/6281374300817" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline hover:text-emerald-800">WA Admin (Annissa)</a>
-                        <span class="text-charcoal/40">•</span>
-                        <a href="https://wa.me/6289505626897" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline hover:text-emerald-800">WA Lokette</a>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-extrabold text-center">
+                        <a href="https://chat.whatsapp.com/KOBiRHnqzvvH6ImjgVSTAw?mode=gi_t" target="_blank" rel="noopener noreferrer" class="bg-cream-field hover:bg-coral/10 text-coral underline rounded-xl px-2.5 py-2 transition-colors truncate">Grup WA GO</a>
+                        <a href="https://whatsapp.com/channel/0029VbDdYxoDuMRXsSvTXe09" target="_blank" rel="noopener noreferrer" class="bg-cream-field hover:bg-coral/10 text-coral underline rounded-xl px-2.5 py-2 transition-colors truncate">Channel Real Pict</a>
+                        <a href="https://wa.me/6281374300817" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 underline rounded-xl px-2.5 py-2 transition-colors truncate">WA Annissa</a>
+                        <a href="https://wa.me/6289505626897" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 underline rounded-xl px-2.5 py-2 transition-colors truncate">WA Lokette</a>
                     </div>
                 </div>
             </section>
@@ -209,9 +206,8 @@
                     <li>Real pict produk bisa dilihat di channel WhatsApp: <a href="https://whatsapp.com/channel/0029VbDdYxoDuMRXsSvTXe09" target="_blank" rel="noopener noreferrer" class="text-coral underline font-extrabold">Channel WhatsApp Lokette</a></li>
                 </ol>
             </div>
-            <div class="pt-3 border-t border-cream-field flex items-center justify-between gap-2 shrink-0">
-                <span class="text-[11px] font-bold text-charcoal/65">CP: Annissa &amp; Lokette</span>
-                <button type="button" onclick="closeTncModal()" class="bg-coral hover:bg-coral-dark text-white text-xs font-extrabold px-5 py-2.5 rounded-full shadow-pill transition-colors cursor-pointer">
+            <div class="pt-3 border-t border-cream-field flex justify-end shrink-0">
+                <button type="button" onclick="closeTncModal()" class="w-full sm:w-auto bg-coral hover:bg-coral-dark text-white text-xs font-extrabold px-6 py-2.5 rounded-full shadow-pill transition-colors cursor-pointer">
                     Mengerti &amp; Tutup
                 </button>
             </div>
@@ -272,6 +268,7 @@
             document.getElementById('closedCard').classList.add('hidden');
             document.getElementById('activeFormWrapper').classList.remove('hidden');
             document.title = `${cfg.title || 'Form Pre-Order'} — Lokette GO`;
+            openTncModal();
 
             document.getElementById('formTitle').textContent = cfg.title || 'FORM PRE-ORDER LOKETTE';
             document.getElementById('formSubtitle').textContent = cfg.subtitle || '';
