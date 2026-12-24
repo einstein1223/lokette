@@ -503,7 +503,7 @@
         </div>
 
         <!-- TOMBOL INDIKATOR SCROLL KE BAWAH -->
-        <div class="pt-4 pb-2 flex justify-center hero-anim-4">
+        <div class="pt-6 pb-6 sm:pt-4 sm:pb-3 flex justify-center hero-anim-4">
             <a href="#explore-more" class="group inline-flex items-center gap-2.5 text-xs font-extrabold tracking-wide text-charcoal/85 hover:text-coral bg-white/95 hover:bg-white px-5 py-2.5 rounded-full shadow-soft border border-white hover:border-coral/30 transition-bounce hover:-translate-y-0.5 cursor-pointer select-none">
                 <span>Scroll untuk Jadwal Batch, Link Resmi & Kontak Admin</span>
                 <span class="w-6 h-6 rounded-full bg-coral text-white inline-flex items-center justify-center shadow-xs group-hover:bg-coral-dark transition-colors shrink-0">
@@ -519,7 +519,7 @@
     <!-- ===================================================================== -->
     <!-- BAGIAN 2: KONTEN BAWAH (MUNCUL DENGAN ANIMASI SAAT DI-SCROLL)         -->
     <!-- ===================================================================== -->
-    <div id="explore-more" class="relative z-10 w-full max-w-[540px] md:max-w-3xl lg:max-w-5xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-12">
+    <div id="explore-more" class="relative z-10 w-full max-w-[540px] md:max-w-3xl lg:max-w-5xl mx-auto px-4 sm:px-8 pt-10 sm:pt-12 pb-12">
         <div class="max-w-2xl lg:max-w-4xl xl:max-w-5xl mx-auto space-y-10 sm:space-y-12">
 
             <!-- 3.5 JADWAL & KUOTA BATCH PO AKTIF -->
@@ -1403,8 +1403,10 @@
                     const statusBadgeClass = isShippingStatus ? 'text-blue-700 bg-blue-100' : 'text-emerald-700 bg-emerald-100';
                     const statusDotClass = isShippingStatus ? 'bg-blue-500' : 'bg-emerald-500';
 
+                    const delayClasses = ['delay-100', 'delay-200', 'delay-300'];
+                    const delayClass = delayClasses[idx % 3] || '';
                     return `
-                        <div class="reveal-on-scroll is-visible bg-cream-card/95 rounded-2xl p-4 sm:p-5 shadow-soft border border-white flex flex-col justify-between transition-bounce hover:-translate-y-1 ${spanClass}">
+                        <div class="reveal-on-scroll ${delayClass} bg-cream-card/95 rounded-2xl p-4 sm:p-5 shadow-soft border border-white flex flex-col justify-between transition-bounce hover:-translate-y-1 ${spanClass}">
                             <div>
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[11px] font-extrabold bg-coral/15 text-coral px-2.5 py-0.5 rounded-full">${item.category}</span>
@@ -1425,6 +1427,9 @@
                         </div>
                     `;
                 }).join('');
+                if (typeof window.observeRevealElements === 'function') {
+                    window.observeRevealElements();
+                }
             }
 
             // 3. Render List di Modal Daftar PO (Tanpa Tombol Order WA)
@@ -1458,6 +1463,9 @@
                         </div>
                     `;
                 }).join('');
+                if (typeof window.observeRevealElements === 'function') {
+                    window.observeRevealElements();
+                }
             }
         }
 
@@ -1832,23 +1840,27 @@
             // =========================================================
             // OBSERVER ANIMASI SCROLL REVEAL & EFEK SCROLL INTERAKTIF
             // =========================================================
-            const animatedElements = document.querySelectorAll('.reveal-on-scroll, .reveal-left, .reveal-right, .reveal-zoom');
-            
             const observerOptions = {
-                threshold: 0.1,
-                rootMargin: '0px 0px -30px 0px'
+                threshold: 0.08,
+                rootMargin: '0px 0px -25px 0px'
             };
 
             const scrollObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         entry.target.classList.add('is-visible');
-                        scrollObserver.unobserve(entry.target);
+                    } else {
+                        entry.target.classList.remove('is-visible');
                     }
                 });
             }, observerOptions);
 
-            animatedElements.forEach(el => scrollObserver.observe(el));
+            window.observeRevealElements = function() {
+                document.querySelectorAll('.reveal-on-scroll, .reveal-left, .reveal-right, .reveal-zoom').forEach(el => {
+                    scrollObserver.observe(el);
+                });
+            };
+            window.observeRevealElements();
 
             // Indikator Progress Scroll, Back to Top, & Efek Navbar
             const progressBar = document.getElementById('scrollProgress');
