@@ -323,17 +323,17 @@
         }
 
         function renderQuantityCard(item, index) {
-            return `<div class="flex items-start gap-3">
-                ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="w-20 h-20 shrink-0 rounded-xl object-contain bg-cream-field">` : ''}
-                <div class="min-w-0 flex-1 space-y-1">
-                    <p class="text-sm font-extrabold text-charcoal break-words">${escapeHtml(item.name)}</p>
-                    <p class="text-sm font-extrabold text-coral">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs'}</p>
-                    ${item.dp != null ? `<p class="text-xs font-bold text-charcoal/65">DP ${formatCartPrice(item.dp)} / pcs</p>` : ''}
+            return `<div class="space-y-2">
+                <p class="text-sm font-extrabold text-charcoal break-words">${escapeHtml(item.name)}</p>
+                ${item.image ? `<div class="pt-1 flex justify-center">
+                    <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="w-full h-auto rounded-2xl shadow-soft border border-coral/15">
+                </div>` : ''}
+                <p class="text-sm font-extrabold text-coral">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs'}</p>
+                ${item.dp != null ? `<p class="text-xs font-bold text-charcoal/65">DP ${formatCartPrice(item.dp)} / pcs</p>` : ''}
+                <div class="flex items-center justify-between gap-2">
+                    <span id="quantityStatus_${index}" class="text-xs font-bold text-charcoal/65" aria-live="polite"></span>
+                    <button type="button" data-open-quantity="${index}" aria-label="Pilih jumlah ${escapeHtml(item.name)}" class="ml-auto rounded-full bg-coral text-white px-4 py-2 text-xs font-extrabold">Pilih jumlah +</button>
                 </div>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-                <span id="quantityStatus_${index}" class="text-xs font-bold text-charcoal/65" aria-live="polite"></span>
-                <button type="button" data-open-quantity="${index}" aria-label="Pilih jumlah ${escapeHtml(item.name)}" class="ml-auto rounded-full bg-coral text-white px-4 py-2 text-xs font-extrabold">Pilih jumlah +</button>
             </div>`;
         }
 
