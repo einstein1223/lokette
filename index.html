@@ -178,14 +178,33 @@
             pointer-events: none;
         }
 
-        /* Tampilan Scroll & Transisi Halus (Konten Selalu Tampil Aman, Tidak Pernah Kosong/Hilang) */
+        /* Animasi Scroll Reveal Halus & Jelas */
         .reveal-on-scroll,
         .reveal-left,
         .reveal-right,
         .reveal-zoom {
-            opacity: 1 !important;
-            transform: none !important;
-            transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+            opacity: 0;
+            will-change: opacity, transform;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-on-scroll {
+            transform: translate3d(0, 32px, 0);
+        }
+        .reveal-left {
+            transform: translate3d(-28px, 12px, 0);
+        }
+        .reveal-right {
+            transform: translate3d(28px, 12px, 0);
+        }
+        .reveal-zoom {
+            transform: scale(0.93) translate3d(0, 20px, 0);
+        }
+        .reveal-on-scroll.is-visible,
+        .reveal-left.is-visible,
+        .reveal-right.is-visible,
+        .reveal-zoom.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
         }
 
         /* Jeda Animasi Berjenjang (Stagger Delays) */
@@ -1841,8 +1860,8 @@
             // OBSERVER ANIMASI SCROLL REVEAL & EFEK SCROLL INTERAKTIF
             // =========================================================
             const observerOptions = {
-                threshold: 0.08,
-                rootMargin: '0px 0px -25px 0px'
+                threshold: 0.05,
+                rootMargin: '0px 0px -15px 0px'
             };
 
             const scrollObserver = new IntersectionObserver((entries) => {
@@ -1858,6 +1877,10 @@
             window.observeRevealElements = function() {
                 document.querySelectorAll('.reveal-on-scroll, .reveal-left, .reveal-right, .reveal-zoom').forEach(el => {
                     scrollObserver.observe(el);
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < window.innerHeight - 10 && rect.bottom > 0) {
+                        el.classList.add('is-visible');
+                    }
                 });
             };
             window.observeRevealElements();
