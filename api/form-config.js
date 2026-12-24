@@ -122,7 +122,7 @@ export default async function handler(req, res) {
                 const label = (cols[0] || '').trim();
                 if (!label) continue;
                 const rawType = (cols[1] || 'text').trim().toLowerCase();
-                const type = ['text', 'tel', 'number', 'textarea', 'select', 'radio', 'file'].includes(rawType) ? rawType : 'text';
+                const type = ['text', 'tel', 'number', 'textarea', 'select', 'radio', 'file', 'qty'].includes(rawType) ? rawType : 'text';
                 const options = (cols[2] || '').split(',').map(o => {
                     const trimmed = o.trim();
                     return trimmed.toUpperCase() === 'FULL DP' ? 'DP' : trimmed;
@@ -131,7 +131,8 @@ export default async function handler(req, res) {
                 const required = !(reqVal === 'TIDAK' || reqVal === 'NO' || reqVal === 'OPSIONAL' || reqVal === 'FALSE');
                 const note = (cols[4] || '').trim();
                 const image = normalizeImageUrl(cols[5] || '');
-                config.fields.push({ label, type, options, required, note, image });
+                const dp = (cols[6] || '').trim();
+                config.fields.push({ label, type, options, required, note, image, dp });
             }
         }
 

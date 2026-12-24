@@ -40,6 +40,8 @@
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
         }
+        #quantityDialog::backdrop { background: rgba(30, 24, 22, .58); }
+        #quantityDialog { width: min(92vw, 420px); max-height: 88vh; overflow-y: auto; margin: auto; }
         .transition-bounce { transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
     </style>
 </head>
@@ -145,6 +147,10 @@
             <!-- Form Pemesanan Dinamis -->
             <form id="poForm" class="space-y-3" novalidate>
                 <div id="dynamicFieldsContainer" class="space-y-3"></div>
+                <section id="cartSummary" class="hidden bg-cream-card rounded-2xl shadow-soft p-4 space-y-2 border border-coral/20" aria-labelledby="cartSummaryTitle">
+                    <h2 id="cartSummaryTitle" class="text-base font-extrabold text-charcoal">Rincian Pesanan</h2>
+                    <div id="cartSummaryDetails" class="space-y-2 text-sm font-bold text-charcoal" aria-live="polite"></div>
+                </section>
 
                 <div class="flex items-center justify-between gap-3 pt-1">
                     <button id="submitBtn" type="submit" class="flex-1 transition-bounce bg-coral hover:bg-coral-dark active:scale-95 text-white font-extrabold text-sm px-6 py-3.5 rounded-full shadow-pill cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
@@ -178,6 +184,32 @@
         </div>
 
     </main>
+
+    <dialog id="quantityDialog" aria-labelledby="quantityDialogTitle" class="rounded-3xl bg-cream-card text-charcoal shadow-2xl border border-coral/20 p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <p class="text-xs font-extrabold text-coral">Pilih jumlah</p>
+                <h2 id="quantityDialogTitle" class="font-logo text-xl font-bold leading-tight"></h2>
+            </div>
+            <button id="closeQuantityDialog" type="button" aria-label="Tutup" class="w-9 h-9 shrink-0 rounded-full bg-cream-field font-extrabold">✕</button>
+        </div>
+        <img id="quantityDialogImage" alt="" hidden class="w-full max-h-48 object-contain rounded-2xl bg-cream-field">
+        <div class="space-y-1">
+            <p id="quantityDialogPrice" class="text-base font-extrabold text-coral"></p>
+            <p id="quantityDialogDp" class="text-xs font-bold text-charcoal/70"></p>
+        </div>
+        <div class="space-y-2">
+            <p class="text-sm font-extrabold">Jumlah</p>
+            <div class="inline-flex items-center rounded-xl border border-coral/25 bg-cream-field overflow-hidden">
+                <button id="quantityDecrease" type="button" aria-label="Kurangi jumlah" class="w-11 h-11 font-extrabold text-lg disabled:opacity-40">−</button>
+                <output id="quantityValue" aria-live="polite" class="w-12 text-center font-extrabold">1</output>
+                <button id="quantityIncrease" type="button" aria-label="Tambah jumlah" class="w-11 h-11 font-extrabold text-lg disabled:opacity-40">+</button>
+            </div>
+        </div>
+        <button id="confirmQuantity" type="button" class="w-full flex items-center justify-between gap-3 rounded-2xl bg-charcoal text-white px-4 py-3.5 font-extrabold">
+            <span id="quantityConfirmLabel">Tambahkan ke keranjang</span><span id="quantityDialogTotal" class="text-sm"></span>
+        </button>
+    </dialog>
 
     <!-- Modal Pop-Up TNC PRE-ORDER -->
     <div id="tncModal" onclick="if(event.target===this) closeTncModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
@@ -223,6 +255,206 @@
     <script>
         let activeConfig = null;
         let toastTimer = null;
+        let cartState = null;
+        let quantityItems = [];
+
+        // FormConfig option format: Nama Produk | 125000 (harga satuan dalam rupiah).
+        function parseCartOption(option) {
+            const text = String(option || '').trim();
+            const separator = text.lastIndexOf('|');
+            if (separator < 0) return { name: text, price: null, qty: 0 };
+            const name = text.slice(0, separator).trim();
+            const rawPrice = text.slice(separator + 1).trim();
+            if (!name || !/^(?:Rp\.?\s*)?(?:\d+|\d{1,3}(?:[.,]\d{3})+)$/i.test(rawPrice)) {
+                return { name: text, price: null, qty: 0 };
+            }
+            const price = Number(rawPrice.replace(/\D/g, ''));
+            return { name, price: Number.isSafeInteger(price) && price > 0 ? price : null, qty: 0 };
+        }
+
+        function formatCartPrice(price) {
+            return 'Rp ' + new Intl.NumberFormat('id-ID').format(price);
+        }
+
+        function createCartState(fields) {
+            const productIndex = fields.findIndex(field =>
+                ['select', 'radio'].includes(field.type) && /produk|barang/i.test(field.label || '') &&
+                Array.isArray(field.options) && field.options.length > 0
+            );
+            if (productIndex < 0) return null;
+            const quantityIndex = fields.findIndex((field, index) => index !== productIndex &&
+                ['text', 'number'].includes(field.type) && /\b(qty|quantity|kuantitas)\b|^jumlah\b/i.test(field.label || '')
+            );
+            return {
+                productIndex,
+                quantityIndex,
+                items: fields[productIndex].options.map(parseCartOption).filter(item => item.name)
+            };
+        }
+
+        function renderCartProduct(item, index) {
+            return `
+                <div class="flex items-center justify-between gap-3 bg-cream-field rounded-xl p-3">
+                    <div class="min-w-0">
+                        <p class="text-sm font-extrabold text-charcoal break-words">${escapeHtml(item.name)}</p>
+                        <p class="text-xs font-bold text-charcoal/65">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs'}</p>
+                        ${item.dp != null ? `<p class="text-xs font-bold text-charcoal/65">DP ${formatCartPrice(item.dp)} / pcs</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" data-cart-index="${index}" data-cart-step="-1" aria-label="Kurangi ${escapeHtml(item.name)}" disabled class="w-9 h-9 rounded-full bg-white text-coral font-extrabold border border-coral/25 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">−</button>
+                        <output id="cartQty_${index}" aria-label="Jumlah ${escapeHtml(item.name)}" class="w-8 text-center text-sm font-extrabold text-charcoal">0</output>
+                        <button type="button" data-cart-index="${index}" data-cart-step="1" aria-label="Tambah ${escapeHtml(item.name)}" class="w-9 h-9 rounded-full bg-coral text-white font-extrabold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">+</button>
+                    </div>
+                </div>`;
+        }
+
+        function renderCartProducts() {
+            return `<div class="space-y-2">${cartState.items.map(renderCartProduct).join('')}</div>`;
+        }
+
+        function createQuantityItems(fields) {
+            return fields.flatMap((field, fieldIndex) => {
+                if (field.type !== 'qty') return [];
+                const priceText = (field.options || [])[0] || '';
+                const price = priceText ? parseCartOption(`Produk | ${priceText}`).price : null;
+                const dp = field.dp ? parseCartOption(`Produk | ${field.dp}`).price : null;
+                return [{ name: field.label, price, dp, image: field.image || '', qty: 0, fieldIndex }];
+            });
+        }
+
+        function renderQuantityCard(item, index) {
+            return `<div class="flex items-start gap-3">
+                ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="w-20 h-20 shrink-0 rounded-xl object-contain bg-cream-field">` : ''}
+                <div class="min-w-0 flex-1 space-y-1">
+                    <p class="text-sm font-extrabold text-charcoal break-words">${escapeHtml(item.name)}</p>
+                    <p class="text-sm font-extrabold text-coral">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs'}</p>
+                    ${item.dp != null ? `<p class="text-xs font-bold text-charcoal/65">DP ${formatCartPrice(item.dp)} / pcs</p>` : ''}
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <span id="quantityStatus_${index}" class="text-xs font-bold text-charcoal/65" aria-live="polite"></span>
+                <button type="button" data-open-quantity="${index}" aria-label="Pilih jumlah ${escapeHtml(item.name)}" class="ml-auto rounded-full bg-coral text-white px-4 py-2 text-xs font-extrabold">Pilih jumlah +</button>
+            </div>`;
+        }
+
+        let quantityDraft = null;
+
+        function refreshQuantityDialog() {
+            if (!quantityDraft) return;
+            const item = quantityItems[quantityDraft.index];
+            document.getElementById('quantityValue').textContent = quantityDraft.qty;
+            document.getElementById('quantityDecrease').disabled = quantityDraft.qty <= 1;
+            document.getElementById('quantityIncrease').disabled = quantityDraft.qty >= quantityDraft.max;
+            document.getElementById('quantityDialogTotal').textContent = item.price === null ? '' : formatCartPrice(item.price * quantityDraft.qty);
+        }
+
+        function openQuantityDialog(index, editing = false) {
+            const item = quantityItems[index];
+            if (!item) return;
+            const max = editing ? 999 : 999 - item.qty;
+            if (max < 1) return showToast('Jumlah maksimal 999 pcs per produk.');
+            quantityDraft = { index, editing, max, qty: editing ? item.qty : 1 };
+            document.getElementById('quantityDialogTitle').textContent = item.name;
+            document.getElementById('quantityDialogPrice').textContent = item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs';
+            const dp = document.getElementById('quantityDialogDp');
+            dp.textContent = item.dp == null ? '' : 'DP ' + formatCartPrice(item.dp) + ' / pcs';
+            const image = document.getElementById('quantityDialogImage');
+            image.hidden = !item.image;
+            if (item.image) { image.src = item.image; image.alt = item.name; }
+            else { image.removeAttribute('src'); image.alt = ''; }
+            document.getElementById('quantityConfirmLabel').textContent = editing ? 'Simpan jumlah' : 'Tambahkan ke keranjang';
+            refreshQuantityDialog();
+            document.getElementById('quantityDialog').showModal();
+        }
+
+        const quantityDialog = document.getElementById('quantityDialog');
+        document.getElementById('closeQuantityDialog').addEventListener('click', () => quantityDialog.close());
+        quantityDialog.addEventListener('click', event => {
+            if (event.target !== quantityDialog) return;
+            const bounds = quantityDialog.getBoundingClientRect();
+            if (event.clientX < bounds.left || event.clientX > bounds.right ||
+                event.clientY < bounds.top || event.clientY > bounds.bottom) quantityDialog.close();
+        });
+        quantityDialog.addEventListener('close', () => { quantityDraft = null; });
+        document.getElementById('quantityDecrease').addEventListener('click', () => {
+            if (quantityDraft) { quantityDraft.qty = Math.max(1, quantityDraft.qty - 1); refreshQuantityDialog(); }
+        });
+        document.getElementById('quantityIncrease').addEventListener('click', () => {
+            if (quantityDraft) { quantityDraft.qty = Math.min(quantityDraft.max, quantityDraft.qty + 1); refreshQuantityDialog(); }
+        });
+        document.getElementById('confirmQuantity').addEventListener('click', () => {
+            if (!quantityDraft) return;
+            const item = quantityItems[quantityDraft.index];
+            item.qty = quantityDraft.editing ? quantityDraft.qty : item.qty + quantityDraft.qty;
+            quantityDialog.close();
+            updateCartSummary();
+            showToast('Keranjang diperbarui.');
+        });
+
+        function updateCartSummary() {
+            const section = document.getElementById('cartSummary');
+            const details = document.getElementById('cartSummaryDetails');
+            const items = cartState ? cartState.items : quantityItems;
+            section.classList.toggle('hidden', !cartState && !quantityItems.length);
+            if (!cartState && !quantityItems.length) return;
+            quantityItems.forEach((item, index) => {
+                const status = document.getElementById(`quantityStatus_${index}`);
+                if (status) status.textContent = item.qty ? `Dipilih: ${item.qty} pcs` : '';
+            });
+            const selected = items.filter(item => item.qty > 0);
+            if (!selected.length) {
+                details.innerHTML = '<p class="text-xs text-charcoal/65">Keranjang masih kosong. Pilih jumlah pada produk untuk menambahkan.</p>';
+                return;
+            }
+            const count = selected.reduce((sum, item) => sum + item.qty, 0);
+            const complete = selected.every(item => item.price !== null);
+            const total = selected.reduce((sum, item) => sum + (item.price || 0) * item.qty, 0);
+            details.innerHTML = selected.map(item => `
+                <div class="bg-cream-field rounded-xl p-3 space-y-2">
+                    <div class="flex justify-between gap-3 text-xs">
+                        <span class="min-w-0 break-words">${escapeHtml(item.name)} × ${item.qty}
+                            ${item.dp != null ? `<br>DP ${formatCartPrice(item.dp * item.qty)}` : ''}</span>
+                        <span class="text-right shrink-0">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price * item.qty)}</span>
+                    </div>
+                    ${quantityItems.length ? `<div class="flex gap-3 text-xs text-coral">
+                        <button type="button" data-edit-quantity="${quantityItems.indexOf(item)}">Ubah</button>
+                        <button type="button" data-remove-quantity="${quantityItems.indexOf(item)}">Hapus</button>
+                    </div>` : ''}
+                </div>`).join('') + `
+                <div class="border-t border-coral/20 pt-2 flex justify-between gap-3">
+                    <span>Total (${count} pcs)</span>
+                    <span class="text-coral text-right">${complete ? formatCartPrice(total) : 'Belum tersedia'}</span>
+                </div>
+                ${selected.every(item => item.dp != null) ? `<div class="flex justify-between gap-3 text-xs">
+                    <span>Total DP</span><span>${formatCartPrice(selected.reduce((sum, item) => sum + item.dp * item.qty, 0))}</span>
+                </div>` : ''}`;
+        }
+
+        document.getElementById('cartSummaryDetails').addEventListener('click', event => {
+            const edit = event.target.closest('[data-edit-quantity]');
+            const remove = event.target.closest('[data-remove-quantity]');
+            if (edit) openQuantityDialog(Number(edit.dataset.editQuantity), true);
+            if (remove) {
+                const item = quantityItems[Number(remove.dataset.removeQuantity)];
+                if (item) { item.qty = 0; updateCartSummary(); showToast('Produk dihapus dari keranjang.'); }
+            }
+        });
+
+        document.getElementById('dynamicFieldsContainer').addEventListener('click', event => {
+            const open = event.target.closest('button[data-open-quantity]');
+            if (open) return openQuantityDialog(Number(open.dataset.openQuantity));
+            const button = event.target.closest('button[data-cart-index]');
+            if (!button) return;
+            const index = Number(button.dataset.cartIndex);
+            const item = (cartState ? cartState.items : quantityItems)[index];
+            if (!item) return;
+            item.qty = Math.max(0, Math.min(999, item.qty + Number(button.dataset.cartStep)));
+            document.getElementById(`cartQty_${index}`).textContent = item.qty;
+            const controls = button.parentElement;
+            controls.querySelector('[data-cart-step="-1"]').disabled = item.qty === 0;
+            controls.querySelector('[data-cart-step="1"]').disabled = item.qty === 999;
+            updateCartSummary();
+        });
 
         function openTncModal() {
             document.getElementById('tncModal').classList.remove('hidden');
@@ -289,6 +521,8 @@
                 }
             }
 
+            quantityItems = createQuantityItems(cfg.fields || []);
+            cartState = quantityItems.length ? null : createCartState(cfg.fields || []);
             const container = document.getElementById('dynamicFieldsContainer');
             container.innerHTML = (cfg.fields || []).map((field, idx) => {
                 const reqBadge = field.required ? '<span class="text-coral">*</span>' : '';
@@ -298,6 +532,26 @@
                     ? `<div class="pt-1 flex justify-center"><img src="${escapeHtml(field.image)}" alt="${escapeHtml(field.label)}" class="w-full h-auto rounded-2xl shadow-soft border border-coral/15"></div>`
                     : (isProductField ? `<div class="mx-auto w-full max-w-[240px] h-28 rounded-2xl border-2 border-dashed border-coral/30 bg-cream-field/70 flex flex-col items-center justify-center text-charcoal/45 p-2"><span class="text-xl">🖼️</span><span class="text-[10px] font-bold text-center">Slot Foto Produk (Kosong)</span></div>` : '');
                 const id = `field_${idx}`;
+
+                if (field.type === 'qty') {
+                    const itemIndex = quantityItems.findIndex(item => item.fieldIndex === idx);
+                    return `<div class="bg-cream-card rounded-2xl shadow-soft p-4 space-y-2 border border-coral/10">
+                        ${renderQuantityCard(quantityItems[itemIndex], itemIndex)}
+                    </div>`;
+                }
+                if (cartState && idx === cartState.quantityIndex) return '';
+                if (cartState && idx === cartState.productIndex) {
+                    return `
+                        <div class="bg-cream-card rounded-2xl shadow-soft p-4 space-y-2 border border-coral/10">
+                            <div>
+                                <p class="block text-sm font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</p>
+                                ${noteHtml}
+                                <p class="text-xs font-bold text-charcoal/65">Gunakan tombol + dan − untuk mengatur jumlah setiap produk.</p>
+                            </div>
+                            ${field.image ? imgHtml : ''}
+                            ${renderCartProducts()}
+                        </div>`;
+                }
 
                 if (field.type === 'textarea') {
                     return `
@@ -367,6 +621,7 @@
                         <input id="${id}" type="${inputType}" placeholder="${escapeHtml(field.note || field.label)}" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold text-charcoal outline-none transition-all">
                     </div>`;
             }).join('');
+            updateCartSummary();
         }
 
         function onFileChange(id) {
@@ -453,6 +708,9 @@
             e.preventDefault();
             if (!activeConfig) return;
 
+            const selectedCartItems = (cartState ? cartState.items : quantityItems).filter(item => item.qty > 0);
+            if ((cartState || quantityItems.length) && !selectedCartItems.length) return showToast('Pilih minimal satu produk terlebih dahulu!');
+
             const answers = {};
             let fileObj = null;
 
@@ -460,7 +718,14 @@
                 const field = activeConfig.fields[idx];
                 const id = `field_${idx}`;
 
-                if (field.type === 'radio') {
+                if (field.type === 'qty') continue;
+                if (cartState && idx === cartState.productIndex) {
+                    answers[field.label] = selectedCartItems.map(item =>
+                        `${item.name} x ${item.qty} (${item.price === null ? 'harga belum diatur' : formatCartPrice(item.price * item.qty)})`
+                    ).join(', ');
+                } else if (cartState && idx === cartState.quantityIndex) {
+                    answers[field.label] = String(selectedCartItems.reduce((sum, item) => sum + item.qty, 0));
+                } else if (field.type === 'radio') {
                     const checked = document.querySelector(`input[name="radio_${idx}"]:checked`);
                     const val = checked ? checked.value : '';
                     if (field.required && !val) return showToast(`${field.label} wajib dipilih!`);
@@ -477,6 +742,21 @@
                     const val = (document.getElementById(id)?.value || '').trim();
                     if (field.required && !val) return showToast(`${field.label} wajib diisi!`);
                     answers[field.label] = val;
+                }
+            }
+
+            if (quantityItems.length) {
+                answers['Rincian Produk'] = selectedCartItems.map(item =>
+                    `${item.name} x ${item.qty} (${item.price === null ? 'harga belum diatur' : formatCartPrice(item.price * item.qty)})`
+                ).join(', ');
+                answers['Total Qty'] = String(selectedCartItems.reduce((sum, item) => sum + item.qty, 0));
+            }
+            if (cartState || quantityItems.length) {
+                const complete = selectedCartItems.every(item => item.price !== null);
+                const total = selectedCartItems.reduce((sum, item) => sum + (item.price || 0) * item.qty, 0);
+                answers['Total Harga'] = complete ? formatCartPrice(total) : 'Belum tersedia (harga produk belum diatur)';
+                if (selectedCartItems.every(item => item.dp != null)) {
+                    answers['Total DP'] = formatCartPrice(selectedCartItems.reduce((sum, item) => sum + item.dp * item.qty, 0));
                 }
             }
 
