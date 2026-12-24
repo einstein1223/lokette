@@ -1,6 +1,9 @@
 // Vercel Serverless Function: Baca Pengaturan Form PO dari Google Spreadsheet (Tab "FormConfig")
 const RESI_SHEET_ID = process.env.RESI_SHEET_ID || '1LA-ecDAWg2-jOnnK7w1rQqLzRHXhvuHEPyy8ZfwKjDM';
 
+// Set FORM_CONFIG_GID if FormConfig is in a different spreadsheet tab.
+const FORM_CONFIG_GID = process.env.FORM_CONFIG_GID || '1905786830';
+
 const DEFAULT_FORM_CONFIG = {
     enabled: true,
     title: 'FORM PRE-ORDER LOKETTE',
@@ -33,28 +36,38 @@ function normalizeImageUrl(rawUrl) {
     return url;
 }
 
-function parseCsvLine(line) {
-    const result = [];
-    let current = '';
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
+// CSV exports preserve mixed numeric and text values in the same column.
+function parseCsvRows(text) {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let quoted = false;
+    const input = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < input.length; i++) {
+        const ch = input[i];
         if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') {
-                current += '"';
+            if (quoted && input[i + 1] === '"') {
+                cell += '"';
                 i++;
             } else {
-                inQuotes = !inQuotes;
+                quoted = !quoted;
             }
-        } else if (ch === ',' && !inQuotes) {
-            result.push(current.trim());
-            current = '';
+        } else if (ch === ',' && !quoted) {
+            row.push(cell.trim());
+            cell = '';
+        } else if ((ch === '\n' || ch === '\r') && !quoted) {
+            row.push(cell.trim());
+            if (row.some(Boolean)) rows.push(row);
+            row = [];
+            cell = '';
+            if (ch === '\r' && input[i + 1] === '\n') i++;
         } else {
-            current += ch;
+            cell += ch;
         }
     }
-    result.push(current.trim());
-    return result;
+    row.push(cell.trim());
+    if (row.some(Boolean)) rows.push(row);
+    return rows;
 }
 
 export default async function handler(req, res) {
@@ -69,7 +82,7 @@ export default async function handler(req, res) {
     }
 
     try {
-        const url = `https://docs.google.com/spreadsheets/d/${RESI_SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=FormConfig&_t=${Date.now()}`;
+        const url = `https://docs.google.com/spreadsheets/d/${RESI_SHEET_ID}/export?format=csv&gid=${FORM_CONFIG_GID}&_t=${Date.now()}`;
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 5000);
         const resp = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
@@ -84,12 +97,12 @@ export default async function handler(req, res) {
             return res.status(200).json({ status: 200, source: 'fallback', config: DEFAULT_FORM_CONFIG });
         }
 
-        const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+        const rows = parseCsvRows(text);
         const config = { ...DEFAULT_FORM_CONFIG, fields: [] };
         let fieldHeaderIdx = -1;
 
-        for (let i = 0; i < lines.length; i++) {
-            const cols = parseCsvLine(lines[i]);
+        for (let i = 0; i < rows.length; i++) {
+            const cols = rows[i];
             const col0 = (cols[0] || '').trim().toLowerCase();
             const col1 = (cols[1] || '').trim();
 
@@ -117,8 +130,8 @@ export default async function handler(req, res) {
         }
 
         if (fieldHeaderIdx !== -1) {
-            for (let i = fieldHeaderIdx + 1; i < lines.length; i++) {
-                const cols = parseCsvLine(lines[i]);
+            for (let i = fieldHeaderIdx + 1; i < rows.length; i++) {
+                const cols = rows[i];
                 const label = (cols[0] || '').trim();
                 if (!label) continue;
                 const rawType = (cols[1] || 'text').trim().toLowerCase();
