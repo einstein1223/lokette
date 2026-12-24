@@ -15,7 +15,7 @@ const DEFAULT_FORM_CONFIG = {
         { label: 'No. HP', type: 'tel', options: [], required: true, note: 'Untuk info pelunasan & link CO, harap double check', image: '' },
         { label: 'Pilih Produk', type: 'select', options: ['Tas 2 in 1', 'Bambi Bag', 'Bambi Keychain', 'Case Phone'], required: true, note: 'Pilih produk yang ingin di-order', image: '' },
         { label: 'Jumlah (Qty)', type: 'text', options: [], required: true, note: 'Tuliskan jumlah pesanan (contoh: 1)', image: '' },
-        { label: 'Status Pembayaran', type: 'radio', options: ['Lunas', 'Full DP', 'Cicil DP'], required: true, note: 'Pilih jenis pembayaran yang dilakukan', image: '' },
+        { label: 'Status Pembayaran', type: 'radio', options: ['Lunas', 'DP', 'Cicil DP'], required: true, note: 'Pilih jenis pembayaran yang dilakukan', image: '' },
         { label: 'Pembayaran Via', type: 'radio', options: ['BCA', 'SEABANK', 'SHOPEEPAY', 'QRIS'], required: true, note: 'Harap bayar sesuai harga produk (DP / Fullpay)', image: '' },
         { label: 'Bukti Transfer', type: 'file', options: [], required: true, note: 'Mohon tidak dicrop (Maks. 10 MB)', image: '' }
     ]
@@ -123,7 +123,10 @@ export default async function handler(req, res) {
                 if (!label) continue;
                 const rawType = (cols[1] || 'text').trim().toLowerCase();
                 const type = ['text', 'tel', 'number', 'textarea', 'select', 'radio', 'file'].includes(rawType) ? rawType : 'text';
-                const options = (cols[2] || '').split(',').map(o => o.trim()).filter(Boolean);
+                const options = (cols[2] || '').split(',').map(o => {
+                    const trimmed = o.trim();
+                    return trimmed.toUpperCase() === 'FULL DP' ? 'DP' : trimmed;
+                }).filter(Boolean);
                 const reqVal = (cols[3] || 'YA').trim().toUpperCase();
                 const required = !(reqVal === 'TIDAK' || reqVal === 'NO' || reqVal === 'OPSIONAL' || reqVal === 'FALSE');
                 const note = (cols[4] || '').trim();
