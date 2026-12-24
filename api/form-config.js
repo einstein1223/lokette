@@ -8,16 +8,29 @@ const DEFAULT_FORM_CONFIG = {
     closePo: 'Open Pre-Order',
     paymentInfo: 'BCA: 3802049291 • Seabank: 901426046328 • Spay: 083849387128 (a.n. Annissa)',
     waAdmin: '6281374300817',
+    qrisUrl: 'qris_lokette.png',
     fields: [
-        { label: 'Nama', type: 'text', options: [], required: true, note: 'Masukkan nama lengkap kamu' },
-        { label: '@ Username Twitter', type: 'text', options: [], required: true, note: 'Contoh: @lokette_go' },
-        { label: 'No. HP', type: 'tel', options: [], required: true, note: 'Untuk info pelunasan & link CO, harap double check' },
-        { label: 'Pilih Produk', type: 'select', options: ['Tas 2 in 1', 'Bambi Bag', 'Bambi Keychain', 'Case Phone'], required: true, note: 'Pilih produk yang ingin di-order' },
-        { label: 'Jumlah (Qty)', type: 'text', options: [], required: true, note: 'Tuliskan jumlah pesanan (contoh: 1)' },
-        { label: 'Pembayaran Via', type: 'radio', options: ['BCA', 'SEABANK', 'SHOPEEPAY', 'QRIS'], required: true, note: 'Harap bayar sesuai harga produk (DP / Fullpay)' },
-        { label: 'Bukti Transfer', type: 'file', options: [], required: true, note: 'Mohon tidak dicrop (Maks. 10 MB)' }
+        { label: 'Nama', type: 'text', options: [], required: true, note: 'Masukkan nama lengkap kamu', image: '' },
+        { label: '@ Username Twitter', type: 'text', options: [], required: true, note: 'Contoh: @lokette_go', image: '' },
+        { label: 'No. HP', type: 'tel', options: [], required: true, note: 'Untuk info pelunasan & link CO, harap double check', image: '' },
+        { label: 'Pilih Produk', type: 'select', options: ['Tas 2 in 1', 'Bambi Bag', 'Bambi Keychain', 'Case Phone'], required: true, note: 'Pilih produk yang ingin di-order', image: '' },
+        { label: 'Jumlah (Qty)', type: 'text', options: [], required: true, note: 'Tuliskan jumlah pesanan (contoh: 1)', image: '' },
+        { label: 'Pembayaran Via', type: 'radio', options: ['BCA', 'SEABANK', 'SHOPEEPAY', 'QRIS'], required: true, note: 'Harap bayar sesuai harga produk (DP / Fullpay)', image: '' },
+        { label: 'Bukti Transfer', type: 'file', options: [], required: true, note: 'Mohon tidak dicrop (Maks. 10 MB)', image: '' }
     ]
 };
+
+function normalizeImageUrl(rawUrl) {
+    const url = (rawUrl || '').trim();
+    if (!url) return '';
+    const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+                       url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/) ||
+                       url.match(/drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/);
+    if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+    }
+    return url;
+}
 
 function parseCsvLine(line) {
     const result = [];
@@ -96,6 +109,8 @@ export default async function handler(req, res) {
                 if (col1) config.paymentInfo = col1;
             } else if (col0.includes('no wa') || col0.includes('whatsapp')) {
                 if (col1) config.waAdmin = col1.replace(/[^0-9]/g, '');
+            } else if (col0.includes('qris')) {
+                if (col1) config.qrisUrl = normalizeImageUrl(col1);
             }
         }
 
@@ -110,7 +125,8 @@ export default async function handler(req, res) {
                 const reqVal = (cols[3] || 'YA').trim().toUpperCase();
                 const required = !(reqVal === 'TIDAK' || reqVal === 'NO' || reqVal === 'OPSIONAL' || reqVal === 'FALSE');
                 const note = (cols[4] || '').trim();
-                config.fields.push({ label, type, options, required, note });
+                const image = normalizeImageUrl(cols[5] || '');
+                config.fields.push({ label, type, options, required, note, image });
             }
         }
 
