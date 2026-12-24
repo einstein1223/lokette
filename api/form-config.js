@@ -7,7 +7,7 @@ const DEFAULT_FORM_CONFIG = {
     subtitle: 'GO Dom Batam • Shipping Sea Cargo • Rate Rp 2.800',
     closePo: 'Open Pre-Order',
     paymentInfo: 'BCA: 3802049291 • Seabank: 901426046328 • Spay: 083849387128 (a.n. Annissa)',
-    waAdmin: '6281374300817',
+    waAdmin: '6281374300617',
     qrisUrl: '',
     fields: [
         { label: 'Nama', type: 'text', options: [], required: true, note: 'Masukkan nama lengkap kamu', image: '' },
