@@ -52,9 +52,8 @@
         <a href="index.html" class="inline-flex items-center select-none" title="Lokette">
             <img src="logo_lokette_hd.png" alt="Logo Lokette" class="h-8 sm:h-9 w-auto object-contain">
         </a>
-        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-charcoal/80 hover:text-coral bg-cream-card px-3.5 py-2 rounded-full shadow-soft border border-coral/15 transition-colors">
-            <span>←</span>
-            <span>Beranda</span>
+        <a href="index.html" aria-label="Kembali ke beranda" title="Kembali ke beranda" class="inline-flex items-center justify-center w-10 h-10 text-charcoal/80 hover:text-coral bg-cream-card rounded-full shadow-soft border border-coral/15 transition-colors">
+            <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7M5 12h14" /></svg>
         </a>
     </header>
 
@@ -95,16 +94,16 @@
 
                 <!-- Tombol Pop-Up TNC & Link CP Ringkas -->
                 <div class="pt-1 space-y-2.5">
-                    <button type="button" onclick="openTncModal()" class="w-full bg-cream-field hover:bg-coral/10 border border-coral/20 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-coral flex items-center justify-between transition-colors cursor-pointer">
-                        <span>📌 Baca TNC PRE-ORDER (Please Read)</span>
-                        <span class="text-[11px] bg-white px-2.5 py-0.5 rounded-full shadow-2xs">Lihat Syarat →</span>
+                    <button type="button" onclick="openTncModal()" class="w-full bg-cream-field hover:bg-coral/10 border border-coral/20 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-coral flex items-center justify-between gap-3 transition-colors cursor-pointer">
+                        <span class="text-left">📌 TNC PO (Please Read)</span>
+                        <span class="shrink-0 text-[11px] bg-white px-3 py-1 rounded-full shadow-2xs">Buka</span>
                     </button>
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-extrabold text-center">
                         <a href="https://chat.whatsapp.com/KOBiRHnqzvvH6ImjgVSTAw?mode=gi_t" target="_blank" rel="noopener noreferrer" class="bg-cream-field hover:bg-coral/10 text-coral underline rounded-xl px-2.5 py-2 transition-colors truncate">Grup WA GO</a>
                         <a href="https://whatsapp.com/channel/0029VbDdYxoDuMRXsSvTXe09" target="_blank" rel="noopener noreferrer" class="bg-cream-field hover:bg-coral/10 text-coral underline rounded-xl px-2.5 py-2 transition-colors truncate">Channel Real Pict</a>
-                        <a href="https://wa.me/6281374300817" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 underline rounded-xl px-2.5 py-2 transition-colors truncate">WA Annissa</a>
-                        <a href="https://wa.me/6289505626897" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 underline rounded-xl px-2.5 py-2 transition-colors truncate">WA Lokette</a>
+                        <a href="https://wa.me/6281374300817" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl px-2.5 py-2 transition-colors flex items-center justify-center gap-1.5"><svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.7 7.4L3.5 20l1.2-4.2A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M9 7.8c-.6.5-.9 1.2-.6 2.1.7 2.5 2.5 4.3 5 5.1.9.3 1.7 0 2.2-.7l.6-1.1-2.4-1.1-.8 1c-1.4-.6-2.4-1.6-3-2.9l1-.8-1-2.3Z"/></svg><span>Annissa</span></a>
+                        <a href="https://wa.me/6289505626897" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl px-2.5 py-2 transition-colors flex items-center justify-center gap-1.5"><svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.7 7.4L3.5 20l1.2-4.2A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M9 7.8c-.6.5-.9 1.2-.6 2.1.7 2.5 2.5 4.3 5 5.1.9.3 1.7 0 2.2-.7l.6-1.1-2.4-1.1-.8 1c-1.4-.6-2.4-1.6-3-2.9l1-.8-1-2.3Z"/></svg><span>Lokette</span></a>
                     </div>
                 </div>
             </section>
@@ -202,7 +201,7 @@
         </div>
         <div id="phoneModelWrap" hidden class="space-y-1">
             <label for="phoneModelInput" class="block text-sm font-extrabold">Tipe HP *</label>
-            <input id="phoneModelInput" type="text" maxlength="80" placeholder="Contoh: iPhone 15 Pro" class="w-full bg-cream-input rounded-xl px-3 py-2.5 text-sm font-bold">
+            <input id="phoneModelInput" type="text" maxlength="80" placeholder="Masukkan tipe HP" class="w-full bg-cream-input rounded-xl px-3 py-2.5 text-sm font-bold">
         </div>
         <div class="space-y-2">
             <p class="text-sm font-extrabold">Jumlah</p>
@@ -223,25 +222,25 @@
             <div class="flex items-center justify-between pb-3 border-b border-cream-field shrink-0">
                 <h3 class="font-logo text-lg font-bold text-coral flex items-center gap-2">
                     <span>📌</span>
-                    <span>TNC PRE-ORDER (PLEASE READ)</span>
+                    <span>TNC PO (Please Read)</span>
                 </h3>
                 <button type="button" onclick="closeTncModal()" class="text-charcoal/50 hover:text-coral p-1 text-lg font-extrabold cursor-pointer">✕</button>
             </div>
             <div class="overflow-y-auto py-3 pr-1 space-y-2.5 text-xs font-semibold text-charcoal/85 leading-relaxed">
-                <ol class="list-decimal list-outside pl-4 space-y-2">
-                    <li>Ini adalah PO dari China. Estimasi barang sampai di Batam adalah <strong>3 - 4 minggu</strong> melalui jalur Sea Cargo (estimasi dihitung setelah barang dikirim dari warehouse China).</li>
-                    <li>Perhitungan harga barang menggunakan rate <strong>2.800</strong>. Rincian harga total adalah: <strong>Harga Bersih China + Fee GO + Ongkir Sea Cargo</strong>.</li>
-                    <li><strong>NO TAX (Bebas Pajak)</strong> karena pengiriman tujuan Batam termasuk kawasan Free Trade Zone (FTZ). Jadi, tidak akan ada tagihan bea cukai tambahan saat barang sampai di Indonesia.</li>
-                    <li>Pembayaran bisa dilakukan dengan sistem <strong>DP</strong> atau langsung <strong>Full Payment</strong>. Jika memilih DP payment awal yang dibayarkan adalah sebesar Harga Bersih China. Pelunasannya untuk Fee GO + Ongkir Sea Cargo dibayarkan nanti saat barang sudah mendarat di Batam.</li>
-                    <li><strong>BISA CICIL DP SAMPAI TANGGAL CLOSE PO, HARAP KONFIRMASI SETELAH TRANSFER</strong></li>
-                    <li>Jika membeli lebih dari 1 pcs, maka nominal pembayaran tinggal dikalikan dengan jumlah pesanan (contoh: Harga x 2, dan seterusnya).</li>
-                    <li><strong>NO CANCEL. Mengisi form = FIX ORDER!</strong> Jika sudah mengisi form, silakan langsung melakukan pembayaran (DP/Fullpay) dan upload bukti transfer.</li>
-                    <li>Harga total <strong>TIDAK</strong> termasuk ongkos kirim dari Batam ke rumah/domisili masing-masing. (Pengiriman lokal bisa menggunakan Gratis Ongkir via Shopee saat pelunasan).</li>
-                    <li>Harga <strong>BELUM</strong> include biaya packing untuk pengiriman domestik ke rumah kalian.</li>
-                    <li>Tracking resi bisa dilakukan saat barang sudah OTW Batam, link web tracking akan diberikan melalui chat.</li>
-                    <li><strong>INI ADALAH BARANG PO CHINA</strong>, harap bersabar karena estimasi kedatangan bisa lebih cepat atau sedikit terlambat tergantung kondisi cuaca dan kelancaran jalur laut.</li>
-                    <li>Kalau ingin masuk ke GO, bisa gabung ke sini: <a href="https://chat.whatsapp.com/KOBiRHnqzvvH6ImjgVSTAw?mode=gi_t" target="_blank" rel="noopener noreferrer" class="text-coral underline font-extrabold">Grup WhatsApp GO</a></li>
-                    <li>Real pict produk bisa dilihat di channel WhatsApp: <a href="https://whatsapp.com/channel/0029VbDdYxoDuMRXsSvTXe09" target="_blank" rel="noopener noreferrer" class="text-coral underline font-extrabold">Channel WhatsApp Lokette</a></li>
+                <ol class="list-decimal list-outside pl-9 pr-2 space-y-2">
+                    <li>PO China via Sea Cargo tiba di Batam sekitar <strong>3–4 minggu</strong> setelah dikirim dari warehouse China.</li>
+                    <li>Rate <strong>2.800</strong>. Harga total meliputi Harga Bersih China, Fee GO, dan Ongkir Sea Cargo.</li>
+                    <li><strong>No tax.</strong> Tujuan Batam termasuk FTZ, sehingga tidak ada tagihan bea cukai tambahan saat tiba di Indonesia.</li>
+                    <li>Pembayaran bisa <strong>DP atau Full Payment</strong>. DP sebesar Harga Bersih China. Fee GO dan Ongkir Sea Cargo dilunasi saat barang tiba di Batam.</li>
+                    <li>DP bisa dicicil sampai close PO. Harap konfirmasi setelah transfer.</li>
+                    <li>Nominal pembayaran dikalikan jumlah pcs yang dipesan.</li>
+                    <li><strong>No cancel.</strong> Mengisi form berarti fix order. Segera bayar dan unggah bukti transfer.</li>
+                    <li>Harga belum termasuk ongkir dari Batam ke domisili. Pengiriman lokal bisa memakai Gratis Ongkir via Shopee saat pelunasan.</li>
+                    <li>Harga belum termasuk biaya packing untuk pengiriman domestik.</li>
+                    <li>Link tracking dikirim lewat chat saat barang sudah OTW Batam.</li>
+                    <li>Estimasi bisa berubah mengikuti cuaca dan kelancaran jalur laut.</li>
+                    <li>Gabung ke <a href="https://chat.whatsapp.com/KOBiRHnqzvvH6ImjgVSTAw?mode=gi_t" target="_blank" rel="noopener noreferrer" class="text-coral underline font-extrabold">Grup WhatsApp GO</a>.</li>
+                    <li>Lihat real pict di <a href="https://whatsapp.com/channel/0029VbDdYxoDuMRXsSvTXe09" target="_blank" rel="noopener noreferrer" class="text-coral underline font-extrabold">Channel WhatsApp Lokette</a>.</li>
                 </ol>
             </div>
             <div class="pt-3 border-t border-cream-field flex justify-end shrink-0">
@@ -606,6 +605,14 @@
             }[m]));
         }
 
+        function fieldPlaceholder(field) {
+            const label = (field.label || '').trim().replace(/^@\s*/, '');
+            if (/^nama$/i.test(label)) return 'Masukkan nama lengkap kamu';
+            if (/username.*twitter/i.test(label)) return 'Masukkan username Twitter';
+            if (/^(no\.?|nomor)\s*hp$/i.test(label)) return 'Masukkan nomor HP';
+            return label ? `Masukkan ${label.charAt(0).toLowerCase()}${label.slice(1)}` : 'Masukkan jawaban';
+        }
+
         function renderFormFromConfig(cfg) {
             activeConfig = cfg;
             document.getElementById('loadingBox').classList.add('hidden');
@@ -646,7 +653,9 @@
             const container = document.getElementById('dynamicFieldsContainer');
             const renderedFields = (cfg.fields || []).map((field, idx) => {
                 const reqBadge = field.required ? '<span class="text-coral">*</span>' : '';
-                const noteHtml = field.note ? `<p class="text-[11px] font-semibold text-charcoal/65">${escapeHtml(field.note)}</p>` : '';
+                const note = (field.note || '').trim();
+                const showNote = note && !/^contoh\b/i.test(note) && note !== fieldPlaceholder(field);
+                const noteHtml = showNote ? `<p class="text-[11px] font-semibold text-charcoal/65">${escapeHtml(note)}</p>` : '';
                 const isProductField = field.type === 'select' || field.label.toLowerCase().includes('produk') || field.label.toLowerCase().includes('barang');
                 const imgHtml = field.image
                     ? `<div class="pt-1 flex justify-center"><img src="${escapeHtml(field.image)}" alt="${escapeHtml(field.label)}" class="w-full h-auto rounded-2xl shadow-soft border border-coral/15"></div>`
@@ -678,7 +687,7 @@
                         <div class="bg-cream-card rounded-2xl shadow-soft p-4 space-y-1.5 border border-coral/10">
                             <label for="${id}" class="block text-sm font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</label>
                             ${noteHtml}${imgHtml}
-                            <textarea id="${id}" rows="2" placeholder="${escapeHtml(field.note || field.label)}" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold text-charcoal outline-none transition-all"></textarea>
+                            <textarea id="${id}" rows="2" placeholder="${escapeHtml(fieldPlaceholder(field))}" class="placeholder:text-charcoal/45 placeholder:font-medium w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold text-charcoal outline-none transition-all"></textarea>
                         </div>`;
                 }
 
@@ -738,7 +747,7 @@
                     <div class="bg-cream-card rounded-2xl shadow-soft p-4 space-y-1.5 border border-coral/10">
                         <label for="${id}" class="block text-sm font-extrabold text-charcoal">${escapeHtml(field.label)} ${reqBadge}</label>
                         ${noteHtml}${imgHtml}
-                        <input id="${id}" type="${inputType}" placeholder="${escapeHtml(field.note || field.label)}" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold text-charcoal outline-none transition-all">
+                        <input id="${id}" type="${inputType}" placeholder="${escapeHtml(fieldPlaceholder(field))}" class="placeholder:text-charcoal/45 placeholder:font-medium w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold text-charcoal outline-none transition-all">
                     </div>`;
             });
             const isProof = field => field.type === 'file' && /bukti.*transfer|transfer.*bukti/i.test(field.label || '');
