@@ -125,18 +125,18 @@
                     <p id="formPaymentInfo" class="hidden"></p>
                     <div class="grid grid-cols-3 gap-2">
                         <button type="button" onclick="copyText('3802049291', 'No. Rek BCA (3802049291) disalin!')" class="bg-cream-field hover:bg-coral/10 rounded-2xl p-2.5 text-left transition-colors cursor-pointer">
-                            <p class="text-[10px] font-extrabold text-coral">BCA</p>
-                            <p class="text-xs font-extrabold text-charcoal truncate">3802049291</p>
+                            <div class="h-6 flex items-center"><img src="assets/payment/bca.svg" alt="BCA" class="max-w-full w-[76px] h-5 object-contain object-left"></div>
+                            <p class="text-[10px] sm:text-xs font-extrabold text-charcoal tracking-tight break-all">3802049291</p>
                             <p class="text-[10px] font-bold text-charcoal/60">a.n. Annissa</p>
                         </button>
                         <button type="button" onclick="copyText('083849387128', 'ShopeePay (083849387128) disalin!')" class="bg-cream-field hover:bg-coral/10 rounded-2xl p-2.5 text-left transition-colors cursor-pointer">
-                            <p class="text-[10px] font-extrabold text-coral">ShopeePay</p>
-                            <p class="text-xs font-extrabold text-charcoal truncate">083849387128</p>
+                            <div class="h-6 flex items-center"><img src="assets/payment/shopeepay.svg" alt="ShopeePay" class="max-w-full w-[76px] h-5 object-contain object-left"></div>
+                            <p class="text-[10px] sm:text-xs font-extrabold text-charcoal tracking-tight break-all">083849387128</p>
                             <p class="text-[10px] font-bold text-charcoal/60">a.n. Annissa</p>
                         </button>
                         <button type="button" onclick="copyText('901426046328', 'Seabank (901426046328) disalin!')" class="bg-cream-field hover:bg-coral/10 rounded-2xl p-2.5 text-left transition-colors cursor-pointer">
-                            <p class="text-[10px] font-extrabold text-coral">Seabank</p>
-                            <p class="text-xs font-extrabold text-charcoal truncate">901426046328</p>
+                            <div class="h-6 flex items-center"><img src="assets/payment/seabank.svg" alt="Seabank" class="max-w-full w-[76px] h-5 object-contain object-left"></div>
+                            <p class="text-[10px] sm:text-xs font-extrabold text-charcoal tracking-tight break-all">901426046328</p>
                             <p class="text-[10px] font-bold text-charcoal/60">a.n. Annissa</p>
                         </button>
                     </div>
@@ -654,7 +654,7 @@
             const renderedFields = (cfg.fields || []).map((field, idx) => {
                 const reqBadge = field.required ? '<span class="text-coral">*</span>' : '';
                 const note = (field.note || '').trim();
-                const showNote = note && !/^contoh\b/i.test(note) && note !== fieldPlaceholder(field);
+                const showNote = note && !/^contoh\b/i.test(note) && !/^untuk info pelunasan\b/i.test(note) && note !== fieldPlaceholder(field);
                 const noteHtml = showNote ? `<p class="text-[11px] font-semibold text-charcoal/65">${escapeHtml(note)}</p>` : '';
                 const isProductField = field.type === 'select' || field.label.toLowerCase().includes('produk') || field.label.toLowerCase().includes('barang');
                 const imgHtml = field.image
