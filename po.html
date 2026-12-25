@@ -152,6 +152,7 @@
                     </div>
                 </section>
 
+                <div id="paymentFieldsContainer" class="space-y-3"></div>
                 <div id="proofFieldsContainer" class="space-y-3"></div>
                 <div class="flex items-center justify-between gap-3 pt-1">
                     <button id="submitBtn" type="submit" class="flex-1 transition-bounce bg-coral hover:bg-coral-dark active:scale-95 text-white font-extrabold text-sm px-6 py-3.5 rounded-full shadow-pill cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
@@ -212,7 +213,7 @@
             </div>
         </div>
         <button id="confirmQuantity" type="button" class="w-full flex items-center justify-between gap-3 rounded-2xl bg-charcoal text-white px-4 py-3.5 font-extrabold">
-            <span id="quantityConfirmLabel">Tambahkan ke keranjang</span><span id="quantityDialogTotal" class="text-sm"></span>
+            <span id="quantityConfirmLabel">Tambahkan ke pesanan</span><span id="quantityDialogTotal" class="text-sm"></span>
         </button>
     </dialog>
 
@@ -329,15 +330,15 @@
         }
 
         function renderQuantityCard(item, index) {
-            return `<div class="flex items-start gap-3">
-                ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="w-20 h-20 shrink-0 rounded-xl object-contain bg-cream-field">` : ''}
+            return `<div class="flex flex-col gap-2 flex-1">
+                ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="w-full h-24 sm:h-28 rounded-xl object-contain bg-cream-field">` : ''}
                 <div class="min-w-0 flex-1 space-y-1">
                     <p class="text-sm font-extrabold text-charcoal break-words">${escapeHtml(item.name)}</p>
                     <p class="text-sm font-extrabold text-coral">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs'}</p>
                     ${item.dp != null ? `<p class="text-xs font-bold text-charcoal/65">DP ${formatCartPrice(item.dp)} / pcs</p>` : ''}
                 </div>
             </div>
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-end gap-2 mt-auto">
                 <div id="quantityControls_${index}" hidden class="ml-auto"></div>
                 <button id="quantityAdd_${index}" type="button" data-open-quantity="${index}" aria-label="Tambahkan ${escapeHtml(item.name)}" class="ml-auto rounded-full bg-coral text-white px-4 py-2 text-xs font-extrabold">Tambahkan +</button>
             </div>`;
@@ -450,7 +451,7 @@
             image.hidden = !item.image;
             if (item.image) { image.src = item.image; image.alt = item.name; }
             else { image.removeAttribute('src'); image.alt = ''; }
-            document.getElementById('quantityConfirmLabel').textContent = editing ? 'Simpan jumlah' : 'Tambahkan ke keranjang';
+            document.getElementById('quantityConfirmLabel').textContent = editing ? 'Simpan jumlah' : 'Tambahkan ke pesanan';
             refreshQuantityDialog();
             document.getElementById('quantityDialog').showModal();
         }
@@ -501,9 +502,9 @@
             const count = selected.reduce((sum, item) => sum + item.qty, 0);
             const complete = selected.every(item => item.price !== null);
             const total = selected.reduce((sum, item) => sum + (item.price || 0) * item.qty, 0);
-            details.innerHTML = selected.map(item => `
-                <div class="bg-cream-field rounded-xl p-3 space-y-2">
-                    <div class="flex justify-between gap-3 text-xs">
+            details.innerHTML = '<div class="grid grid-cols-2 gap-2">' + selected.map(item => `
+                <div class="bg-cream-field rounded-xl p-2.5 space-y-2 min-w-0">
+                    <div class="flex flex-col gap-1 text-xs">
                         <span class="min-w-0 break-words">${escapeHtml(item.name)} × ${item.qty}
                             ${item.dp != null ? `<br>DP ${formatCartPrice(item.dp * item.qty)}` : ''}</span>
                         <span class="text-right shrink-0">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price * item.qty)}</span>
@@ -513,7 +514,7 @@
                         <button type="button" data-remove-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}">Hapus</button>
                         ${item.phoneModel && item.modelIndex === 0 ? `<button type="button" data-add-phone-model="${item.sourceIndex}">Tambah tipe HP</button>` : ''}
                     </div>` : ''}
-                </div>`).join('') + `
+                </div>`).join('') + '</div>' + `
                 <div class="border-t border-coral/20 pt-2 flex justify-between gap-3">
                     <span>Total (${count} pcs)</span>
                     <span class="text-coral text-right">${complete ? formatCartPrice(total) : 'Belum tersedia'}</span>
@@ -651,7 +652,7 @@
 
                 if (field.type === 'qty') {
                     const itemIndex = quantityItems.findIndex(item => item.fieldIndex === idx);
-                    return `<div class="bg-cream-card rounded-2xl shadow-soft p-4 space-y-2 border border-coral/10">
+                    return `<div class="bg-cream-card rounded-2xl shadow-soft p-3 flex flex-col gap-2 min-w-0 border border-coral/10">
                         ${renderQuantityCard(quantityItems[itemIndex], itemIndex)}
                     </div>`;
                 }
@@ -738,7 +739,24 @@
                     </div>`;
             });
             const isProof = field => field.type === 'file' && /bukti.*transfer|transfer.*bukti/i.test(field.label || '');
-            container.innerHTML = renderedFields.filter((_, idx) => !isProof(cfg.fields[idx])).join('');
+            const isPayment = field => /status pembayaran|pembayaran via/i.test(field.label || '');
+            const mainParts = [];
+            let productCards = [];
+            const flushProducts = () => {
+                if (!productCards.length) return;
+                mainParts.push(`<div class="grid grid-cols-2 gap-2 sm:gap-3">${productCards.join('')}</div>`);
+                productCards = [];
+            };
+            renderedFields.forEach((html, idx) => {
+                const field = cfg.fields[idx];
+                if (!html || isProof(field) || isPayment(field)) return;
+                if (field.type === 'qty') productCards.push(html);
+                else { flushProducts(); mainParts.push(html); }
+            });
+            flushProducts();
+            container.innerHTML = mainParts.join('');
+            document.getElementById('paymentFieldsContainer').innerHTML =
+                renderedFields.filter((_, idx) => isPayment(cfg.fields[idx]) && !isProof(cfg.fields[idx])).join('');
             document.getElementById('proofFieldsContainer').innerHTML =
                 renderedFields.filter((_, idx) => isProof(cfg.fields[idx])).join('');
             updateCartSummary();
