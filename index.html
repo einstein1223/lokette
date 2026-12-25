@@ -253,14 +253,14 @@
     <div id="top-home" class="relative z-10 min-h-0 flex flex-col justify-start w-full max-w-[540px] md:max-w-3xl lg:max-w-5xl mx-auto px-4 sm:px-8 pt-2.5 sm:pt-6 pb-3 sm:pb-5 gap-3 sm:gap-4">
         
         <header class="relative z-30 hero-anim-1">
-            <nav class="relative bg-white/95 backdrop-blur-md rounded-full px-4 sm:px-8 py-2.5 sm:py-3.5 shadow-soft flex flex-col items-center justify-center gap-2 sm:gap-3 border border-white">
+            <nav class="relative bg-white/95 backdrop-blur-md rounded-full px-4 sm:px-8 py-2.5 sm:py-3.5 shadow-soft flex items-center justify-between gap-2 border border-white">
                 <!-- Logo Lokette -->
                 <a href="#top-home" onclick="handleLogoClick(event)" class="inline-flex items-center select-none group" title="Lokette">
-                    <img src="logo_lokette_hd.png" alt="Logo Lokette" class="h-8 sm:h-9 md:h-10 w-auto object-contain group-hover:scale-105 transition-transform">
+                    <img src="logo_lokette_hd.png" alt="Logo Lokette" class="h-6 sm:h-7 lg:h-8 w-auto object-contain group-hover:scale-105 transition-transform">
                 </a>
 
                 <!-- Navigasi Desktop (Muncul di layar md ke atas) -->
-                <div class="hidden md:flex flex-wrap items-center justify-center gap-3.5 lg:gap-5 text-[13px] font-extrabold text-charcoal whitespace-nowrap">
+                <div class="hidden lg:flex items-center justify-end gap-2.5 xl:gap-4 text-xs xl:text-[13px] font-extrabold text-charcoal whitespace-nowrap">
                     <a href="#cek-status" class="hover:text-coral transition-colors whitespace-nowrap">Cek Resi</a>
                     <a href="#batch-aktif" class="hover:text-coral transition-colors whitespace-nowrap">Batch PO</a>
                     <a href="po.html" id="navFormPoLink" class="hover:text-coral transition-colors whitespace-nowrap">Form PO</a>
@@ -274,7 +274,7 @@
                 </div>
 
                 <!-- Tombol Hamburger (Tampil di Mobile) -->
-                <button id="menuBtn" aria-label="Buka Menu" class="absolute right-4 md:hidden p-1.5 rounded-xl text-coral hover:bg-cream-input transition-colors focus:outline-none">
+                <button id="menuBtn" aria-label="Buka Menu" class="lg:hidden p-1.5 rounded-xl text-coral hover:bg-cream-input transition-colors focus:outline-none">
                     <svg id="menuIconOpen" class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" viewBox="0 0 24 24">
                         <line x1="4" y1="6.5" x2="20" y2="6.5"></line>
                         <line x1="4" y1="12" x2="20" y2="12"></line>
@@ -288,7 +288,7 @@
             </nav>
 
             <!-- Dropdown Menu Mobile Interaktif -->
-            <div id="mobileMenu" class="hidden md:hidden absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-md rounded-3xl p-3 sm:p-4 shadow-card border border-cream-field z-40 transition-all">
+            <div id="mobileMenu" class="hidden lg:hidden absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-md rounded-3xl p-3 sm:p-4 shadow-card border border-cream-field z-40 transition-all">
                 <ul class="space-y-1 text-charcoal font-bold text-sm">
                     <li>
                         <a href="#cek-status" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl hover:bg-cream-input text-coral transition-colors">
