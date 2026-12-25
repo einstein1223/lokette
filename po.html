@@ -229,7 +229,7 @@
             <div class="overflow-y-auto py-3 pr-1 space-y-2.5 text-xs font-semibold text-charcoal/85 leading-relaxed">
                 <ol class="list-decimal list-outside pl-4 space-y-2">
                     <li>Ini adalah PO dari China. Estimasi barang sampai di Batam adalah <strong>3 - 4 minggu</strong> melalui jalur Sea Cargo (estimasi dihitung setelah barang dikirim dari warehouse China).</li>
-                    <li>Perhitungan harga barang menggunakan rate <strong>2.790</strong>. Rincian harga total adalah: <strong>Harga Bersih China + Fee GO + Ongkir Sea Cargo</strong>.</li>
+                    <li>Perhitungan harga barang menggunakan rate <strong>2.800</strong>. Rincian harga total adalah: <strong>Harga Bersih China + Fee GO + Ongkir Sea Cargo</strong>.</li>
                     <li><strong>NO TAX (Bebas Pajak)</strong> karena pengiriman tujuan Batam termasuk kawasan Free Trade Zone (FTZ). Jadi, tidak akan ada tagihan bea cukai tambahan saat barang sampai di Indonesia.</li>
                     <li>Pembayaran bisa dilakukan dengan sistem <strong>DP</strong> atau langsung <strong>Full Payment</strong>. Jika memilih DP payment awal yang dibayarkan adalah sebesar Harga Bersih China. Pelunasannya untuk Fee GO + Ongkir Sea Cargo dibayarkan nanti saat barang sudah mendarat di Batam.</li>
                     <li><strong>BISA CICIL DP SAMPAI TANGGAL CLOSE PO, HARAP KONFIRMASI SETELAH TRANSFER</strong></li>
@@ -338,11 +338,8 @@
                 </div>
             </div>
             <div class="flex items-center justify-between gap-2">
-                <span id="quantityStatus_${index}" class="text-xs font-bold text-charcoal/65" aria-live="polite"></span>
-                <div class="flex items-center gap-2 ml-auto">
-                    <button id="quantityRemove_${index}" type="button" hidden data-decrease-quantity="${index}" aria-label="Kurangi ${escapeHtml(item.name)}" class="rounded-full border border-coral/30 bg-cream-field text-coral px-3 py-2 text-xs font-extrabold">− Kurangi</button>
-                    <button type="button" data-open-quantity="${index}" aria-label="Tambahkan ${escapeHtml(item.name)}" class="rounded-full bg-coral text-white px-4 py-2 text-xs font-extrabold">Tambahkan +</button>
-                </div>
+                <div id="quantityControls_${index}" hidden class="ml-auto"></div>
+                <button id="quantityAdd_${index}" type="button" data-open-quantity="${index}" aria-label="Tambahkan ${escapeHtml(item.name)}" class="ml-auto rounded-full bg-coral text-white px-4 py-2 text-xs font-extrabold">Tambahkan +</button>
             </div>`;
         }
 
@@ -356,6 +353,32 @@
                     ...item, name: `${item.name} (HP: ${model.name})`, qty: model.qty, sourceIndex, modelIndex
                 }));
             });
+        }
+
+        function renderQuantitySteppers(item, index) {
+            const rows = item.phoneModel ? item.models.map((model, modelIndex) => ({
+                label: model.name, qty: model.qty, modelIndex
+            })) : [{ label: '', qty: item.qty, modelIndex: null }];
+            return rows.map(row => `<div class="flex items-center justify-end gap-2 py-1">
+                ${row.label ? `<span class="text-xs font-bold text-charcoal break-words">${escapeHtml(row.label)}</span>` : ''}
+                <div class="inline-flex items-center rounded-full border border-coral/30 bg-cream-field overflow-hidden">
+                    <button type="button" data-decrease-quantity="${index}" data-model-index="${row.modelIndex ?? ''}" aria-label="Kurangi ${escapeHtml(item.name)} ${escapeHtml(row.label)}" class="w-9 h-9 text-coral font-extrabold text-lg">−</button>
+                    <output class="w-8 text-center text-sm font-extrabold" aria-live="polite">${row.qty}</output>
+                    <button type="button" data-increase-quantity="${index}" data-model-index="${row.modelIndex ?? ''}" aria-label="Tambah ${escapeHtml(item.name)} ${escapeHtml(row.label)}" ${item.qty >= 999 ? 'disabled' : ''} class="w-9 h-9 text-coral font-extrabold text-lg disabled:opacity-40">+</button>
+                </div>
+            </div>`).join('');
+        }
+
+        function increaseQuantityLine(index, modelIndex = null) {
+            const item = quantityItems[index];
+            if (!item || !item.qty || item.qty >= 999) return false;
+            if (item.phoneModel) {
+                const model = item.models[modelIndex ?? item.models.length - 1];
+                if (!model) return false;
+                model.qty++;
+                updatePhoneCount(item);
+            } else item.qty++;
+            return true;
         }
 
         function updatePhoneCount(item) {
@@ -462,10 +485,13 @@
             section.classList.toggle('hidden', !cartState && !quantityItems.length);
             if (!cartState && !quantityItems.length) return;
             quantityItems.forEach((item, index) => {
-                const status = document.getElementById(`quantityStatus_${index}`);
-                if (status) status.textContent = item.qty ? `Dipilih: ${item.qty} pcs` : '';
-                const remove = document.getElementById(`quantityRemove_${index}`);
-                if (remove) remove.hidden = !item.qty;
+                const controls = document.getElementById(`quantityControls_${index}`);
+                const add = document.getElementById(`quantityAdd_${index}`);
+                if (controls) {
+                    controls.hidden = !item.qty;
+                    controls.innerHTML = item.qty ? renderQuantitySteppers(item, index) : '';
+                }
+                if (add) add.hidden = Boolean(item.qty);
             });
             const selected = cartState ? items.filter(item => item.qty > 0) : quantityCartLines();
             if (!selected.length) {
@@ -485,6 +511,7 @@
                     ${quantityItems.length ? `<div class="flex gap-3 text-xs text-coral">
                         <button type="button" data-edit-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}">Ubah</button>
                         <button type="button" data-remove-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}">Hapus</button>
+                        ${item.phoneModel && item.modelIndex === 0 ? `<button type="button" data-add-phone-model="${item.sourceIndex}">Tambah tipe HP</button>` : ''}
                     </div>` : ''}
                 </div>`).join('') + `
                 <div class="border-t border-coral/20 pt-2 flex justify-between gap-3">
@@ -499,6 +526,8 @@
         document.getElementById('cartSummaryDetails').addEventListener('click', event => {
             const edit = event.target.closest('[data-edit-quantity]');
             const remove = event.target.closest('[data-remove-quantity]');
+            const addModel = event.target.closest('[data-add-phone-model]');
+            if (addModel) return openQuantityDialog(Number(addModel.dataset.addPhoneModel));
             const modelIndex = button => button.dataset.modelIndex === '' || button.dataset.modelIndex == null
                 ? null : Number(button.dataset.modelIndex);
             if (edit) openQuantityDialog(Number(edit.dataset.editQuantity), true, modelIndex(edit));
@@ -510,10 +539,21 @@
 
         document.getElementById('dynamicFieldsContainer').addEventListener('click', event => {
             const decrease = event.target.closest('button[data-decrease-quantity]');
-            if (decrease) {
-                if (removeQuantityLine(Number(decrease.dataset.decreaseQuantity), null, true)) {
+            const increase = event.target.closest('button[data-increase-quantity]');
+            const modelIndex = button => button.dataset.modelIndex === '' || button.dataset.modelIndex == null
+                ? null : Number(button.dataset.modelIndex);
+            if (decrease || increase) {
+                const changed = decrease
+                    ? removeQuantityLine(Number(decrease.dataset.decreaseQuantity), modelIndex(decrease), true)
+                    : increaseQuantityLine(Number(increase.dataset.increaseQuantity), modelIndex(increase));
+                if (changed) {
                     updateCartSummary();
-                    showToast('Jumlah produk dikurangi.');
+                    const index = Number((decrease || increase).dataset[decrease ? 'decreaseQuantity' : 'increaseQuantity']);
+                    const controls = document.getElementById(`quantityControls_${index}`);
+                    const model = modelIndex(decrease || increase);
+                    const selector = `[data-${decrease ? 'decrease' : 'increase'}-quantity="${index}"][data-model-index="${model ?? ''}"]`;
+                    const next = controls?.querySelector?.(selector) || document.getElementById(`quantityAdd_${index}`);
+                    next?.focus?.({ preventScroll: true });
                 }
                 return;
             }
