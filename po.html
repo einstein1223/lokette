@@ -50,7 +50,7 @@
     <!-- Header Navigation -->
     <header class="w-full max-w-xl mx-auto px-4 pt-4 pb-1 flex items-center justify-between gap-3">
         <a href="index.html" class="inline-flex items-center select-none" title="Lokette">
-            <img src="logo_lokette.png" alt="Logo Lokette" class="h-8 sm:h-9 w-auto object-contain">
+            <img src="logo_lokette_hd.png" alt="Logo Lokette" class="h-8 sm:h-9 w-auto object-contain">
         </a>
         <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-charcoal/80 hover:text-coral bg-cream-card px-3.5 py-2 rounded-full shadow-soft border border-coral/15 transition-colors">
             <span>←</span>
@@ -496,23 +496,26 @@
             });
             const selected = cartState ? items.filter(item => item.qty > 0) : quantityCartLines();
             if (!selected.length) {
-                details.innerHTML = '<p class="text-xs text-charcoal/65">Keranjang masih kosong. Pilih jumlah pada produk untuk menambahkan.</p>';
+                details.innerHTML = '<p class="text-xs text-charcoal/65">Belum ada pesanan. Pilih jumlah pada produk untuk menambahkan.</p>';
                 return;
             }
             const count = selected.reduce((sum, item) => sum + item.qty, 0);
             const complete = selected.every(item => item.price !== null);
             const total = selected.reduce((sum, item) => sum + (item.price || 0) * item.qty, 0);
-            details.innerHTML = '<div class="grid grid-cols-2 gap-2">' + selected.map(item => `
-                <div class="bg-cream-field rounded-xl p-2.5 space-y-2 min-w-0">
-                    <div class="flex flex-col gap-1 text-xs">
-                        <span class="min-w-0 break-words">${escapeHtml(item.name)} × ${item.qty}
-                            ${item.dp != null ? `<br>DP ${formatCartPrice(item.dp * item.qty)}` : ''}</span>
-                        <span class="text-right shrink-0">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price * item.qty)}</span>
+            details.innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + selected.map(item => `
+                <div class="bg-cream-field rounded-xl p-3 flex flex-col gap-2 min-w-0">
+                    <div class="flex items-start justify-between gap-2">
+                        <p class="min-w-0 break-words text-sm font-extrabold">${escapeHtml(item.name)}</p>
+                        <span class="shrink-0 rounded-full bg-white/70 px-2 py-0.5 text-xs">× ${item.qty}</span>
                     </div>
-                    ${quantityItems.length ? `<div class="flex gap-3 text-xs text-coral">
-                        <button type="button" data-edit-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}">Ubah</button>
-                        <button type="button" data-remove-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}">Hapus</button>
-                        ${item.phoneModel && item.modelIndex === 0 ? `<button type="button" data-add-phone-model="${item.sourceIndex}">Tambah tipe HP</button>` : ''}
+                    <div class="space-y-0.5 text-xs">
+                        <p class="text-coral font-extrabold">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price * item.qty)}</p>
+                        ${item.dp != null ? `<p class="text-charcoal/70">DP ${formatCartPrice(item.dp * item.qty)}</p>` : ''}
+                    </div>
+                    ${quantityItems.length ? `<div class="mt-auto flex flex-wrap gap-1.5 border-t border-coral/15 pt-2 text-xs text-coral">
+                        <button type="button" data-edit-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}" class="rounded-full bg-white/70 px-2.5 py-1.5">Ubah</button>
+                        <button type="button" data-remove-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}" class="rounded-full bg-white/70 px-2.5 py-1.5">Hapus</button>
+                        ${item.phoneModel && item.modelIndex === 0 ? `<button type="button" data-add-phone-model="${item.sourceIndex}" class="rounded-full bg-white/70 px-2.5 py-1.5">Tambah tipe HP</button>` : ''}
                     </div>` : ''}
                 </div>`).join('') + '</div>' + `
                 <div class="border-t border-coral/20 pt-2 flex justify-between gap-3">
