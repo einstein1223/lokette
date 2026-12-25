@@ -152,6 +152,7 @@
                     </div>
                 </section>
 
+                <div id="proofFieldsContainer" class="space-y-3"></div>
                 <div class="flex items-center justify-between gap-3 pt-1">
                     <button id="submitBtn" type="submit" class="flex-1 transition-bounce bg-coral hover:bg-coral-dark active:scale-95 text-white font-extrabold text-sm px-6 py-3.5 rounded-full shadow-pill cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                         Kirim Pesanan
@@ -193,10 +194,14 @@
             </div>
             <button id="closeQuantityDialog" type="button" aria-label="Tutup" class="w-9 h-9 shrink-0 rounded-full bg-cream-field font-extrabold">✕</button>
         </div>
-        <img id="quantityDialogImage" alt="" hidden class="w-full max-h-48 object-contain rounded-2xl bg-cream-field">
+        <img id="quantityDialogImage" alt="" hidden class="w-full h-auto rounded-2xl bg-cream-field">
         <div class="space-y-1">
             <p id="quantityDialogPrice" class="text-base font-extrabold text-coral"></p>
             <p id="quantityDialogDp" class="text-xs font-bold text-charcoal/70"></p>
+        </div>
+        <div id="phoneModelWrap" hidden class="space-y-1">
+            <label for="phoneModelInput" class="block text-sm font-extrabold">Tipe HP *</label>
+            <input id="phoneModelInput" type="text" maxlength="80" placeholder="Contoh: iPhone 15 Pro" class="w-full bg-cream-input rounded-xl px-3 py-2.5 text-sm font-bold">
         </div>
         <div class="space-y-2">
             <p class="text-sm font-extrabold">Jumlah</p>
@@ -318,26 +323,79 @@
                 const priceText = (field.options || [])[0] || '';
                 const price = priceText ? parseCartOption(`Produk | ${priceText}`).price : null;
                 const dp = field.dp ? parseCartOption(`Produk | ${field.dp}`).price : null;
-                return [{ name: field.label, price, dp, image: field.image || '', qty: 0, fieldIndex }];
+                return [{ name: field.label, price, dp, image: field.image || '', qty: 0, fieldIndex,
+                    phoneModel: Boolean(field.phoneModel), models: [] }];
             });
         }
 
         function renderQuantityCard(item, index) {
-            return `<div class="space-y-2">
-                <p class="text-sm font-extrabold text-charcoal break-words">${escapeHtml(item.name)}</p>
-                ${item.image ? `<div class="pt-1 flex justify-center">
-                    <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="w-full h-auto rounded-2xl shadow-soft border border-coral/15">
-                </div>` : ''}
-                <p class="text-sm font-extrabold text-coral">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs'}</p>
-                ${item.dp != null ? `<p class="text-xs font-bold text-charcoal/65">DP ${formatCartPrice(item.dp)} / pcs</p>` : ''}
-                <div class="flex items-center justify-between gap-2">
-                    <span id="quantityStatus_${index}" class="text-xs font-bold text-charcoal/65" aria-live="polite"></span>
-                    <button type="button" data-open-quantity="${index}" aria-label="Pilih jumlah ${escapeHtml(item.name)}" class="ml-auto rounded-full bg-coral text-white px-4 py-2 text-xs font-extrabold">Pilih jumlah +</button>
+            return `<div class="flex items-start gap-3">
+                ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="w-20 h-20 shrink-0 rounded-xl object-contain bg-cream-field">` : ''}
+                <div class="min-w-0 flex-1 space-y-1">
+                    <p class="text-sm font-extrabold text-charcoal break-words">${escapeHtml(item.name)}</p>
+                    <p class="text-sm font-extrabold text-coral">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs'}</p>
+                    ${item.dp != null ? `<p class="text-xs font-bold text-charcoal/65">DP ${formatCartPrice(item.dp)} / pcs</p>` : ''}
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <span id="quantityStatus_${index}" class="text-xs font-bold text-charcoal/65" aria-live="polite"></span>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button id="quantityRemove_${index}" type="button" hidden data-decrease-quantity="${index}" aria-label="Kurangi ${escapeHtml(item.name)}" class="rounded-full border border-coral/30 bg-cream-field text-coral px-3 py-2 text-xs font-extrabold">− Kurangi</button>
+                    <button type="button" data-open-quantity="${index}" aria-label="Tambahkan ${escapeHtml(item.name)}" class="rounded-full bg-coral text-white px-4 py-2 text-xs font-extrabold">Tambahkan +</button>
                 </div>
             </div>`;
         }
 
         let quantityDraft = null;
+
+        function quantityCartLines() {
+            return quantityItems.flatMap((item, sourceIndex) => {
+                if (!item.qty) return [];
+                if (!item.phoneModel) return [{ ...item, sourceIndex, modelIndex: null }];
+                return item.models.map((model, modelIndex) => ({
+                    ...item, name: `${item.name} (HP: ${model.name})`, qty: model.qty, sourceIndex, modelIndex
+                }));
+            });
+        }
+
+        function updatePhoneCount(item) {
+            item.qty = item.models.reduce((sum, model) => sum + model.qty, 0);
+        }
+
+        function removeQuantityLine(index, modelIndex = null, one = false) {
+            const item = quantityItems[index];
+            if (!item || !item.qty) return false;
+            if (item.phoneModel) {
+                const pos = modelIndex ?? item.models.length - 1;
+                const model = item.models[pos];
+                if (!model) return false;
+                if (one && model.qty > 1) model.qty--;
+                else item.models.splice(pos, 1);
+                updatePhoneCount(item);
+            } else {
+                item.qty = one ? Math.max(0, item.qty - 1) : 0;
+            }
+            return true;
+        }
+
+        function saveQuantityDraft() {
+            if (!quantityDraft) return false;
+            const draft = quantityDraft;
+            const item = quantityItems[draft.index];
+            if (item.phoneModel) {
+                const input = document.getElementById('phoneModelInput');
+                const name = input.value.trim().replace(/\s+/g, ' ');
+                if (!name) { input.reportValidity(); return false; }
+                if (draft.editing && draft.modelIndex !== null) item.models.splice(draft.modelIndex, 1);
+                const existing = item.models.find(model => model.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+                if (existing) existing.qty += draft.qty;
+                else item.models.push({ name, qty: draft.qty });
+                updatePhoneCount(item);
+            } else {
+                item.qty = draft.editing ? draft.qty : item.qty + draft.qty;
+            }
+            return true;
+        }
 
         function refreshQuantityDialog() {
             if (!quantityDraft) return;
@@ -348,12 +406,19 @@
             document.getElementById('quantityDialogTotal').textContent = item.price === null ? '' : formatCartPrice(item.price * quantityDraft.qty);
         }
 
-        function openQuantityDialog(index, editing = false) {
+        function openQuantityDialog(index, editing = false, modelIndex = null) {
             const item = quantityItems[index];
             if (!item) return;
-            const max = editing ? 999 : 999 - item.qty;
+            const model = item.phoneModel && editing ? item.models[modelIndex] : null;
+            if (item.phoneModel && editing && !model) return;
+            const currentQty = model ? model.qty : item.qty;
+            const max = editing ? 999 - item.qty + currentQty : 999 - item.qty;
             if (max < 1) return showToast('Jumlah maksimal 999 pcs per produk.');
-            quantityDraft = { index, editing, max, qty: editing ? item.qty : 1 };
+            quantityDraft = { index, editing, modelIndex, max, qty: editing ? currentQty : 1 };
+            const phoneInput = document.getElementById('phoneModelInput');
+            document.getElementById('phoneModelWrap').hidden = !item.phoneModel;
+            phoneInput.required = Boolean(item.phoneModel);
+            phoneInput.value = model ? model.name : '';
             document.getElementById('quantityDialogTitle').textContent = item.name;
             document.getElementById('quantityDialogPrice').textContent = item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs';
             const dp = document.getElementById('quantityDialogDp');
@@ -384,8 +449,7 @@
         });
         document.getElementById('confirmQuantity').addEventListener('click', () => {
             if (!quantityDraft) return;
-            const item = quantityItems[quantityDraft.index];
-            item.qty = quantityDraft.editing ? quantityDraft.qty : item.qty + quantityDraft.qty;
+            if (!saveQuantityDraft()) return;
             quantityDialog.close();
             updateCartSummary();
             showToast('Keranjang diperbarui.');
@@ -400,8 +464,10 @@
             quantityItems.forEach((item, index) => {
                 const status = document.getElementById(`quantityStatus_${index}`);
                 if (status) status.textContent = item.qty ? `Dipilih: ${item.qty} pcs` : '';
+                const remove = document.getElementById(`quantityRemove_${index}`);
+                if (remove) remove.hidden = !item.qty;
             });
-            const selected = items.filter(item => item.qty > 0);
+            const selected = cartState ? items.filter(item => item.qty > 0) : quantityCartLines();
             if (!selected.length) {
                 details.innerHTML = '<p class="text-xs text-charcoal/65">Keranjang masih kosong. Pilih jumlah pada produk untuk menambahkan.</p>';
                 return;
@@ -417,8 +483,8 @@
                         <span class="text-right shrink-0">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price * item.qty)}</span>
                     </div>
                     ${quantityItems.length ? `<div class="flex gap-3 text-xs text-coral">
-                        <button type="button" data-edit-quantity="${quantityItems.indexOf(item)}">Ubah</button>
-                        <button type="button" data-remove-quantity="${quantityItems.indexOf(item)}">Hapus</button>
+                        <button type="button" data-edit-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}">Ubah</button>
+                        <button type="button" data-remove-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}">Hapus</button>
                     </div>` : ''}
                 </div>`).join('') + `
                 <div class="border-t border-coral/20 pt-2 flex justify-between gap-3">
@@ -433,14 +499,24 @@
         document.getElementById('cartSummaryDetails').addEventListener('click', event => {
             const edit = event.target.closest('[data-edit-quantity]');
             const remove = event.target.closest('[data-remove-quantity]');
-            if (edit) openQuantityDialog(Number(edit.dataset.editQuantity), true);
-            if (remove) {
-                const item = quantityItems[Number(remove.dataset.removeQuantity)];
-                if (item) { item.qty = 0; updateCartSummary(); showToast('Produk dihapus dari keranjang.'); }
+            const modelIndex = button => button.dataset.modelIndex === '' || button.dataset.modelIndex == null
+                ? null : Number(button.dataset.modelIndex);
+            if (edit) openQuantityDialog(Number(edit.dataset.editQuantity), true, modelIndex(edit));
+            if (remove && removeQuantityLine(Number(remove.dataset.removeQuantity), modelIndex(remove))) {
+                updateCartSummary();
+                showToast('Produk dihapus dari keranjang.');
             }
         });
 
         document.getElementById('dynamicFieldsContainer').addEventListener('click', event => {
+            const decrease = event.target.closest('button[data-decrease-quantity]');
+            if (decrease) {
+                if (removeQuantityLine(Number(decrease.dataset.decreaseQuantity), null, true)) {
+                    updateCartSummary();
+                    showToast('Jumlah produk dikurangi.');
+                }
+                return;
+            }
             const open = event.target.closest('button[data-open-quantity]');
             if (open) return openQuantityDialog(Number(open.dataset.openQuantity));
             const button = event.target.closest('button[data-cart-index]');
@@ -524,7 +600,7 @@
             quantityItems = createQuantityItems(cfg.fields || []);
             cartState = quantityItems.length ? null : createCartState(cfg.fields || []);
             const container = document.getElementById('dynamicFieldsContainer');
-            container.innerHTML = (cfg.fields || []).map((field, idx) => {
+            const renderedFields = (cfg.fields || []).map((field, idx) => {
                 const reqBadge = field.required ? '<span class="text-coral">*</span>' : '';
                 const noteHtml = field.note ? `<p class="text-[11px] font-semibold text-charcoal/65">${escapeHtml(field.note)}</p>` : '';
                 const isProductField = field.type === 'select' || field.label.toLowerCase().includes('produk') || field.label.toLowerCase().includes('barang');
@@ -620,7 +696,11 @@
                         ${noteHtml}${imgHtml}
                         <input id="${id}" type="${inputType}" placeholder="${escapeHtml(field.note || field.label)}" class="w-full bg-cream-input border-2 border-transparent focus:border-coral focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold text-charcoal outline-none transition-all">
                     </div>`;
-            }).join('');
+            });
+            const isProof = field => field.type === 'file' && /bukti.*transfer|transfer.*bukti/i.test(field.label || '');
+            container.innerHTML = renderedFields.filter((_, idx) => !isProof(cfg.fields[idx])).join('');
+            document.getElementById('proofFieldsContainer').innerHTML =
+                renderedFields.filter((_, idx) => isProof(cfg.fields[idx])).join('');
             updateCartSummary();
         }
 
@@ -708,7 +788,7 @@
             e.preventDefault();
             if (!activeConfig) return;
 
-            const selectedCartItems = (cartState ? cartState.items : quantityItems).filter(item => item.qty > 0);
+            const selectedCartItems = cartState ? cartState.items.filter(item => item.qty > 0) : quantityCartLines();
             if ((cartState || quantityItems.length) && !selectedCartItems.length) return showToast('Pilih minimal satu produk terlebih dahulu!');
 
             const answers = {};

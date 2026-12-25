@@ -4,6 +4,33 @@ const RESI_SHEET_ID = process.env.RESI_SHEET_ID || '1LA-ecDAWg2-jOnnK7w1rQqLzRHX
 // Set FORM_CONFIG_GID if FormConfig is in a different spreadsheet tab.
 const FORM_CONFIG_GID = process.env.FORM_CONFIG_GID || '1905786830';
 
+// Local product photos are served with the PO page.
+const ADDITIONAL_PRODUCTS = [
+    { label: 'Syall', price: '50000', dp: '28000', image: 'assets/po/syall.jpg', match: /syall/i },
+    { label: 'Kupluk Bambi', price: '95000', dp: '72000', image: 'assets/po/kuplukbambi.jpg', match: /kupluk/i },
+    { label: 'Mini Bambi Bag', price: '140000', dp: '110000', image: 'assets/po/minibambibag.jpg', match: /mini.*bambi.*bag/i },
+    { label: 'Casing HP Bambi', price: '66000', dp: '56000', image: 'assets/po/casingbambibag.jpg', match: /cas(?:e|ing).*(?:hp|phone)/i, phoneModel: true }
+];
+
+function withAdditionalProducts(config) {
+    const fields = [...(config.fields || [])];
+    const additions = [];
+    for (const product of ADDITIONAL_PRODUCTS) {
+        const existing = fields.findIndex(field => field.type === 'qty' && product.match.test(field.label));
+        if (existing >= 0) {
+            if (product.phoneModel) fields[existing] = { ...fields[existing], phoneModel: true };
+            continue;
+        }
+        additions.push({
+            label: product.label, type: 'qty', options: [product.price], dp: product.dp,
+            image: product.image, required: false, note: '', phoneModel: Boolean(product.phoneModel)
+        });
+    }
+    const paymentIndex = fields.findIndex(field => /status pembayaran|pembayaran via|bukti transfer/i.test(field.label));
+    fields.splice(paymentIndex < 0 ? fields.length : paymentIndex, 0, ...additions);
+    return { ...config, fields };
+}
+
 const DEFAULT_FORM_CONFIG = {
     enabled: true,
     title: 'FORM PRE-ORDER LOKETTE',
@@ -153,7 +180,7 @@ export default async function handler(req, res) {
             config.fields = DEFAULT_FORM_CONFIG.fields;
         }
 
-        return res.status(200).json({ status: 200, source: 'sheet', config });
+        return res.status(200).json({ status: 200, source: 'sheet', config: withAdditionalProducts(config) });
     } catch (_) {
         return res.status(200).json({ status: 200, source: 'fallback', config: DEFAULT_FORM_CONFIG });
     }
