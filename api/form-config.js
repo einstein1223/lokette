@@ -6,10 +6,10 @@ const FORM_CONFIG_GID = process.env.FORM_CONFIG_GID || '1905786830';
 
 // Local product photos are served with the PO page.
 const ADDITIONAL_PRODUCTS = [
-    { label: 'Pashmina Bambi', price: '50000', dp: '28000', image: 'assets/po/syall.jpg', match: /syall|pashmina\s*bambi/i },
-    { label: 'Fluffy Bag Bambi', price: '140000', dp: '110000', image: 'assets/po/minibambibag.jpg', match: /mini\s*bambi\s*bag|fluffy\s*bag\s*bambi/i },
-    { label: 'Beanie Bambi', price: '95000', dp: '72000', image: 'assets/po/kuplukbambi.jpg', match: /kupluk\s*bambi|beanie\s*bambi/i },
-    { label: 'Case Bambi + Griptok', price: '66000', dp: '56000', image: 'assets/po/casingbambibag.jpg', match: /cas(?:e|ing).*(?:hp|phone)|case\s*bambi\s*\+\s*griptok/i, phoneModel: true }
+    { label: 'Pashmina Bambi', price: '50000', dp: '28000', image: 'assets/po/optimized/syall.webp', match: /syall|pashmina\s*bambi/i },
+    { label: 'Fluffy Bag Bambi', price: '140000', dp: '110000', image: 'assets/po/optimized/minibambibag.webp', match: /mini\s*bambi\s*bag|fluffy\s*bag\s*bambi/i },
+    { label: 'Beanie Bambi', price: '95000', dp: '72000', image: 'assets/po/optimized/kuplukbambi.webp', match: /kupluk\s*bambi|beanie\s*bambi/i },
+    { label: 'Case Bambi + Griptok', price: '66000', dp: '56000', image: 'assets/po/optimized/casingbambibag.webp', match: /cas(?:e|ing).*(?:hp|phone)|case\s*bambi\s*\+\s*griptok/i, phoneModel: true }
 ];
 
 const LOKETTE_PRODUCTS = [
@@ -17,19 +17,19 @@ const LOKETTE_PRODUCTS = [
         "label": "Fluffy Shoes",
         "price": "135000",
         "dp": "110000",
-        "image": "assets/po/lokette-new/fluffy-shoes-coklat.webp",
+        "image": "assets/po/optimized/lokette-new/fluffy-shoes-coklat.webp",
         "variants": [
             {
                 "name": "Brown",
-                "image": "assets/po/lokette-new/fluffy-shoes-coklat.webp"
+                "image": "assets/po/optimized/lokette-new/fluffy-shoes-coklat.webp"
             },
             {
                 "name": "Black",
-                "image": "assets/po/lokette-new/fluffy-shoes-hitam.webp"
+                "image": "assets/po/optimized/lokette-new/fluffy-shoes-hitam.webp"
             },
             {
                 "name": "Coffee Pink",
-                "image": "assets/po/lokette-new/fluffy-shoes-coffee-pink.webp"
+                "image": "assets/po/optimized/lokette-new/fluffy-shoes-coffee-pink.webp"
             }
         ],
         "sizes": [
@@ -43,7 +43,7 @@ const LOKETTE_PRODUCTS = [
         "label": "Lace Vintage Bag",
         "price": "105000",
         "dp": "83000",
-        "image": "assets/po/lokette-new/lace-vintage-bag.webp",
+        "image": "assets/po/optimized/lokette-new/lace-vintage-bag.webp",
         "variants": [],
         "sizes": [],
         "priceRequired": true
@@ -52,15 +52,15 @@ const LOKETTE_PRODUCTS = [
         "label": "DiSiNiKe Bag",
         "price": "140000",
         "dp": "117000",
-        "image": "assets/po/lokette-new/disinike-bag-coklat.webp",
+        "image": "assets/po/optimized/lokette-new/disinike-bag-coklat.webp",
         "variants": [
             {
                 "name": "Brown",
-                "image": "assets/po/lokette-new/disinike-bag-coklat.webp"
+                "image": "assets/po/optimized/lokette-new/disinike-bag-coklat.webp"
             },
             {
                 "name": "Black",
-                "image": "assets/po/lokette-new/disinike-bag-hitam.webp"
+                "image": "assets/po/optimized/lokette-new/disinike-bag-hitam.webp"
             }
         ],
         "sizes": [],
@@ -70,39 +70,39 @@ const LOKETTE_PRODUCTS = [
         "label": "Makeup Pouch Mirror",
         "price": "75000",
         "dp": "53000",
-        "image": "assets/po/lokette-new/makeup-pouch-mirror-ungu.webp",
+        "image": "assets/po/optimized/lokette-new/makeup-pouch-mirror-ungu.webp",
         "variants": [
             {
                 "name": "Purple",
-                "image": "assets/po/lokette-new/makeup-pouch-mirror-ungu.webp"
+                "image": "assets/po/optimized/lokette-new/makeup-pouch-mirror-ungu.webp"
             },
             {
                 "name": "Pink",
-                "image": "assets/po/lokette-new/makeup-pouch-mirror-pink.webp"
+                "image": "assets/po/optimized/lokette-new/makeup-pouch-mirror-pink.webp"
             },
             {
                 "name": "Navy",
-                "image": "assets/po/lokette-new/makeup-pouch-mirror-navy.webp"
+                "image": "assets/po/optimized/lokette-new/makeup-pouch-mirror-navy.webp"
             },
             {
                 "name": "Green",
-                "image": "assets/po/lokette-new/makeup-pouch-mirror-hijau.webp"
+                "image": "assets/po/optimized/lokette-new/makeup-pouch-mirror-hijau.webp"
             },
             {
                 "name": "Bluish White",
-                "image": "assets/po/lokette-new/makeup-pouch-mirror-putih-kebiruan.webp"
+                "image": "assets/po/optimized/lokette-new/makeup-pouch-mirror-putih-kebiruan.webp"
             },
             {
                 "name": "Grey",
-                "image": "assets/po/lokette-new/makeup-pouch-mirror-grey.webp"
+                "image": "assets/po/optimized/lokette-new/makeup-pouch-mirror-grey.webp"
             },
             {
                 "name": "Cream",
-                "image": "assets/po/lokette-new/makeup-pouch-mirror-cream.webp"
+                "image": "assets/po/optimized/lokette-new/makeup-pouch-mirror-cream.webp"
             },
             {
                 "name": "Polka Dot",
-                "image": "assets/po/lokette-new/makeup-pouch-mirror-polkadot.webp"
+                "image": "assets/po/optimized/lokette-new/makeup-pouch-mirror-polkadot.webp"
             }
         ],
         "sizes": [],
@@ -112,7 +112,7 @@ const LOKETTE_PRODUCTS = [
         "label": "Hair Pin NewJeans",
         "price": "25000",
         "dp": "15000",
-        "image": "assets/po/lokette-new/hair-pin-newjeans.webp",
+        "image": "assets/po/optimized/lokette-new/hair-pin-newjeans.webp",
         "variants": [],
         "sizes": [],
         "priceRequired": true
@@ -121,7 +121,7 @@ const LOKETTE_PRODUCTS = [
         "label": "Lace Polka T-Shirt",
         "price": "70000",
         "dp": "46000",
-        "image": "assets/po/lokette-new/lace-polka-t-shirt.webp",
+        "image": "assets/po/optimized/lokette-new/lace-polka-t-shirt.webp",
         "variants": [],
         "sizes": [
             "S",
@@ -135,30 +135,44 @@ const LOKETTE_PRODUCTS = [
         "label": "Lily Shoulder Bag",
         "price": "65000",
         "dp": "45000",
-        "image": "assets/po/lokette-new/lily-shoulder-bag-hijau-danau.webp",
+        "image": "assets/po/optimized/lokette-new/lily-shoulder-bag-hijau-danau.webp",
         "variants": [
             {
                 "name": "Lake Green",
-                "image": "assets/po/lokette-new/lily-shoulder-bag-hijau-danau.webp"
+                "image": "assets/po/optimized/lokette-new/lily-shoulder-bag-hijau-danau.webp"
             },
             {
                 "name": "Putih",
-                "image": "assets/po/lokette-new/lily-shoulder-bag-putih.webp"
+                "image": "assets/po/optimized/lokette-new/lily-shoulder-bag-putih.webp"
             },
             {
                 "name": "Blue",
-                "image": "assets/po/lokette-new/lily-shoulder-bag-biru.webp"
+                "image": "assets/po/optimized/lokette-new/lily-shoulder-bag-biru.webp"
             },
             {
                 "name": "Pink",
-                "image": "assets/po/lokette-new/lily-shoulder-bag-pink.webp"
+                "image": "assets/po/optimized/lokette-new/lily-shoulder-bag-pink.webp"
             },
             {
                 "name": "Purple",
-                "image": "assets/po/lokette-new/lily-shoulder-bag-ungu.webp"
+                "image": "assets/po/optimized/lokette-new/lily-shoulder-bag-ungu.webp"
             }
         ],
         "sizes": [],
+        "priceRequired": true
+    },
+    {
+        "label": "Flare Jeans Vintage",
+        "price": "137000",
+        "dp": "112000",
+        "image": "assets/po/optimized/lokette-new/flare-jeans-vintage.webp",
+        "variants": [],
+        "sizes": [
+            "140 (panjang celana ±85 cm)",
+            "150 (panjang celana ±90 cm)",
+            "160 (panjang celana ±95 cm)",
+            "170 (panjang celana ±98 cm)"
+        ],
         "priceRequired": true
     }
 ];
@@ -270,7 +284,7 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
     if (req.method === 'OPTIONS') {
