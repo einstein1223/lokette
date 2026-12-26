@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Form Pre-Order — Lokette GO</title>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,7 +144,7 @@
 
                     <!-- Slot QRIS (Kosong jika tidak diisi di FormConfig) -->
                     <div class="bg-cream-field rounded-2xl p-2 sm:p-3 flex justify-center">
-                        <img id="qrisImage" src="" alt="Lokette QRIS" class="hidden w-full h-auto rounded-xl shadow-soft bg-white">
+                        <img id="qrisImage" src="" alt="Lokette QRIS" loading="lazy" decoding="async" class="hidden w-full h-auto rounded-xl shadow-soft bg-white">
                         <div id="qrisEmptyBox" class="mx-auto w-full max-w-[220px] h-28 rounded-xl border-2 border-dashed border-coral/35 bg-white/75 flex flex-col items-center justify-center p-3 text-charcoal/50">
                             <span class="text-xl mb-0.5">🖼️</span>
                             <p class="text-[11px] font-extrabold">Slot Foto QRIS (Kosong)</p>
@@ -270,6 +271,14 @@
         let toastTimer = null;
         let cartState = null;
         let quantityItems = [];
+        let poHasInteracted = false;
+        const PO_CONFIG_CACHE_KEY = 'lokette-po-config-v1';
+        const PO_CONFIG_CACHE_TTL = 15_000;
+
+        const poFormElement = document.getElementById('poForm');
+        ['input', 'change', 'click'].forEach(type => {
+            poFormElement.addEventListener(type, () => { poHasInteracted = true; }, { passive: true });
+        });
 
         // FormConfig option format: Nama Produk | 125000 (harga satuan dalam rupiah).
         function parseCartOption(option) {
@@ -338,7 +347,7 @@
 
         function renderQuantityCard(item, index) {
             return `<div class="flex flex-col gap-2 flex-1">
-                ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="w-full h-24 sm:h-28 rounded-xl object-contain bg-cream-field">` : ''}
+                ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async" fetchpriority="low" width="600" height="400" class="w-full h-24 sm:h-28 rounded-xl object-contain bg-cream-field">` : ''}
                 <div class="min-w-0 flex-1 space-y-1">
                     <p class="text-sm font-extrabold text-charcoal break-words">${escapeHtml(item.name)}</p>
                     <p class="text-sm font-extrabold text-coral">${item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs'}</p>
@@ -481,6 +490,9 @@
             const dp = document.getElementById('quantityDialogDp');
             dp.textContent = item.dp == null ? '' : 'DP ' + formatCartPrice(item.dp) + ' / pcs';
             const image = document.getElementById('quantityDialogImage');
+            image.loading = 'eager';
+            image.decoding = 'async';
+            image.fetchPriority = 'high';
             image.hidden = !item.image;
             const selectedImage = item.variants.find(variant => variant.name === variantSelect.value)?.image || item.image;
             if (selectedImage) { image.src = selectedImage; image.alt = item.name; }
@@ -655,7 +667,7 @@
             return label ? `Masukkan ${label.charAt(0).toLowerCase()}${label.slice(1)}` : 'Masukkan jawaban';
         }
 
-        function renderFormFromConfig(cfg) {
+        function renderFormFromConfig(cfg, { showTnc = true } = {}) {
             activeConfig = cfg;
             document.getElementById('loadingBox').classList.add('hidden');
 
@@ -669,7 +681,7 @@
             document.getElementById('closedCard').classList.add('hidden');
             document.getElementById('activeFormWrapper').classList.remove('hidden');
             document.title = `${cfg.title || 'Form Pre-Order'} — Lokette GO`;
-            openTncModal();
+            if (showTnc) openTncModal();
 
             document.getElementById('formTitle').textContent = cfg.title || 'FORM PRE-ORDER LOKETTE';
             document.getElementById('formSubtitle').textContent = cfg.subtitle || '';
@@ -700,7 +712,7 @@
                 const noteHtml = showNote ? `<p class="text-[11px] font-semibold text-charcoal/65">${escapeHtml(note)}</p>` : '';
                 const isProductField = field.type === 'select' || field.label.toLowerCase().includes('produk') || field.label.toLowerCase().includes('barang');
                 const imgHtml = field.image
-                    ? `<div class="pt-1 flex justify-center"><img src="${escapeHtml(field.image)}" alt="${escapeHtml(field.label)}" class="w-full h-auto rounded-2xl shadow-soft border border-coral/15"></div>`
+                    ? `<div class="pt-1 flex justify-center"><img src="${escapeHtml(field.image)}" alt="${escapeHtml(field.label)}" loading="lazy" decoding="async" class="w-full h-auto rounded-2xl shadow-soft border border-coral/15"></div>`
                     : (isProductField ? `<div class="mx-auto w-full max-w-[240px] h-28 rounded-2xl border-2 border-dashed border-coral/30 bg-cream-field/70 flex flex-col items-center justify-center text-charcoal/45 p-2"><span class="text-xl">🖼️</span><span class="text-[10px] font-bold text-center">Slot Foto Produk (Kosong)</span></div>` : '');
                 const id = `field_${idx}`;
 
@@ -1006,15 +1018,32 @@
         });
 
         async function initPoPage() {
+            let cachedConfig = null;
             try {
-                const resp = await fetch(`api/form-config?_t=${Date.now()}`, { cache: 'no-store' });
+                const cached = JSON.parse(sessionStorage.getItem(PO_CONFIG_CACHE_KEY) || 'null');
+                if (cached?.config && Date.now() - cached.savedAt < PO_CONFIG_CACHE_TTL) {
+                    cachedConfig = cached.config;
+                    renderFormFromConfig(cachedConfig);
+                }
+            } catch (_) {}
+
+            try {
+                const resp = await fetch('api/form-config', { cache: 'default' });
                 const json = await resp.json();
                 if (json && json.config) {
-                    renderFormFromConfig(json.config);
+                    try {
+                        sessionStorage.setItem(PO_CONFIG_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), config: json.config }));
+                    } catch (_) {}
+                    const configChanged = !cachedConfig || JSON.stringify(cachedConfig) !== JSON.stringify(json.config);
+                    if (!activeConfig || (configChanged && !poHasInteracted)) {
+                        renderFormFromConfig(json.config, { showTnc: !activeConfig });
+                    }
                     return;
                 }
             } catch (_) {}
-            document.getElementById('loadingBox').innerHTML = '<p class="text-sm font-bold text-coral">Gagal memuat form. Silakan refresh halaman.</p>';
+            if (!activeConfig) {
+                document.getElementById('loadingBox').innerHTML = '<p class="text-sm font-bold text-coral">Gagal memuat form. Silakan refresh halaman.</p>';
+            }
         }
 
         initPoPage();
