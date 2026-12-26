@@ -28,5 +28,5 @@ test('FormConfig retains prices and radio options from mixed CSV columns', async
     assert.deepEqual(field('Casing HP Bambi').options, ['66000']);
     assert.equal(field('Casing HP Bambi').dp, '56000');
     assert.equal(field('Casing HP Bambi').phoneModel, true);
-    assert.equal(field('Syall').image, 'assets/po/syall.jpg');
+    assert.equal(field('Syall').image, 'assets/po/optimized/syall.webp');
 });
