@@ -12,18 +12,184 @@ const ADDITIONAL_PRODUCTS = [
     { label: 'Casing HP Bambi', price: '66000', dp: '56000', image: 'assets/po/casingbambibag.jpg', match: /cas(?:e|ing).*(?:hp|phone)/i, phoneModel: true }
 ];
 
+const LOKETTE_PRODUCTS = [
+    {
+        "label": "Fluffy Shoes",
+        "price": "135000",
+        "dp": "110000",
+        "image": "assets/po/lokette-new/fluffy-shoes-coklat.webp",
+        "variants": [
+            {
+                "name": "Coklat",
+                "image": "assets/po/lokette-new/fluffy-shoes-coklat.webp"
+            },
+            {
+                "name": "Hitam",
+                "image": "assets/po/lokette-new/fluffy-shoes-hitam.webp"
+            },
+            {
+                "name": "Coffee Pink",
+                "image": "assets/po/lokette-new/fluffy-shoes-coffee-pink.webp"
+            }
+        ],
+        "sizes": [
+            "37-38",
+            "39-40",
+            "41-42"
+        ],
+        "priceRequired": true
+    },
+    {
+        "label": "Lace Vintage Bag",
+        "price": "105000",
+        "dp": "83000",
+        "image": "assets/po/lokette-new/lace-vintage-bag.webp",
+        "variants": [],
+        "sizes": [],
+        "priceRequired": true
+    },
+    {
+        "label": "DiSiNiKe Bag",
+        "price": "140000",
+        "dp": "117000",
+        "image": "assets/po/lokette-new/disinike-bag-coklat.webp",
+        "variants": [
+            {
+                "name": "Coklat",
+                "image": "assets/po/lokette-new/disinike-bag-coklat.webp"
+            },
+            {
+                "name": "Hitam",
+                "image": "assets/po/lokette-new/disinike-bag-hitam.webp"
+            }
+        ],
+        "sizes": [],
+        "priceRequired": true
+    },
+    {
+        "label": "Makeup Pouch Mirror",
+        "price": "75000",
+        "dp": "53000",
+        "image": "assets/po/lokette-new/makeup-pouch-mirror-ungu.webp",
+        "variants": [
+            {
+                "name": "Ungu",
+                "image": "assets/po/lokette-new/makeup-pouch-mirror-ungu.webp"
+            },
+            {
+                "name": "Pink",
+                "image": "assets/po/lokette-new/makeup-pouch-mirror-pink.webp"
+            },
+            {
+                "name": "Navy",
+                "image": "assets/po/lokette-new/makeup-pouch-mirror-navy.webp"
+            },
+            {
+                "name": "Hijau",
+                "image": "assets/po/lokette-new/makeup-pouch-mirror-hijau.webp"
+            },
+            {
+                "name": "Putih Kebiruan",
+                "image": "assets/po/lokette-new/makeup-pouch-mirror-putih-kebiruan.webp"
+            },
+            {
+                "name": "Grey",
+                "image": "assets/po/lokette-new/makeup-pouch-mirror-grey.webp"
+            },
+            {
+                "name": "Cream",
+                "image": "assets/po/lokette-new/makeup-pouch-mirror-cream.webp"
+            },
+            {
+                "name": "Polkadot",
+                "image": "assets/po/lokette-new/makeup-pouch-mirror-polkadot.webp"
+            }
+        ],
+        "sizes": [],
+        "priceRequired": true
+    },
+    {
+        "label": "Hair Pin NewJeans",
+        "price": "40000",
+        "dp": "15000",
+        "image": "assets/po/lokette-new/hair-pin-newjeans.webp",
+        "variants": [],
+        "sizes": [],
+        "priceRequired": true
+    },
+    {
+        "label": "Lace Polka T-Shirt",
+        "price": "70000",
+        "dp": "46000",
+        "image": "assets/po/lokette-new/lace-polka-t-shirt.webp",
+        "variants": [],
+        "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL"
+        ],
+        "priceRequired": true
+    },
+    {
+        "label": "Lily Shoulder Bag",
+        "price": "65000",
+        "dp": "45000",
+        "image": "assets/po/lokette-new/lily-shoulder-bag-hijau-danau.webp",
+        "variants": [
+            {
+                "name": "Hijau Danau",
+                "image": "assets/po/lokette-new/lily-shoulder-bag-hijau-danau.webp"
+            },
+            {
+                "name": "Putih",
+                "image": "assets/po/lokette-new/lily-shoulder-bag-putih.webp"
+            },
+            {
+                "name": "Biru",
+                "image": "assets/po/lokette-new/lily-shoulder-bag-biru.webp"
+            },
+            {
+                "name": "Pink",
+                "image": "assets/po/lokette-new/lily-shoulder-bag-pink.webp"
+            },
+            {
+                "name": "Ungu",
+                "image": "assets/po/lokette-new/lily-shoulder-bag-ungu.webp"
+            }
+        ],
+        "sizes": [],
+        "priceRequired": true
+    }
+];
+
+function fallbackWithProducts() {
+    const fields = DEFAULT_FORM_CONFIG.fields.flatMap(field => {
+        if (field.label === 'Pilih Produk') return field.options.map(label => ({
+            label, type: 'qty', options: [], dp: '', image: '', required: false, priceRequired: true
+        }));
+        if (field.label === 'Jumlah (Qty)') return [];
+        return [field];
+    });
+    return withAdditionalProducts({ ...DEFAULT_FORM_CONFIG, fields });
+}
+
 function withAdditionalProducts(config) {
     const fields = [...(config.fields || [])];
     const additions = [];
-    for (const product of ADDITIONAL_PRODUCTS) {
-        const existing = fields.findIndex(field => field.type === 'qty' && product.match.test(field.label));
+    for (const product of [...ADDITIONAL_PRODUCTS, ...LOKETTE_PRODUCTS]) {
+        const existing = fields.findIndex(field => field.type === 'qty' && (product.match
+            ? product.match.test(field.label) : field.label.toLowerCase() === product.label.toLowerCase()));
         if (existing >= 0) {
             if (product.phoneModel) fields[existing] = { ...fields[existing], phoneModel: true };
+            if (product.priceRequired) fields[existing] = { ...fields[existing], image: product.image,
+                options: [product.price], dp: product.dp, variants: product.variants, sizes: product.sizes, priceRequired: true };
             continue;
         }
         additions.push({
-            label: product.label, type: 'qty', options: [product.price], dp: product.dp,
-            image: product.image, required: false, note: '', phoneModel: Boolean(product.phoneModel)
+            label: product.label, type: 'qty', options: product.price ? [product.price] : [], dp: product.dp || '',
+            image: product.image, required: false, note: '', phoneModel: Boolean(product.phoneModel),
+            variants: product.variants || [], sizes: product.sizes || [], priceRequired: Boolean(product.priceRequired)
         });
     }
     const paymentIndex = fields.findIndex(field => /status pembayaran|pembayaran via|bukti transfer/i.test(field.label));
@@ -116,12 +282,12 @@ export default async function handler(req, res) {
         clearTimeout(timeout);
 
         if (!resp.ok) {
-            return res.status(200).json({ status: 200, source: 'fallback', config: DEFAULT_FORM_CONFIG });
+            return res.status(200).json({ status: 200, source: 'fallback', config: fallbackWithProducts() });
         }
 
         const text = await resp.text();
         if (!text || text.trim().startsWith('<')) {
-            return res.status(200).json({ status: 200, source: 'fallback', config: DEFAULT_FORM_CONFIG });
+            return res.status(200).json({ status: 200, source: 'fallback', config: fallbackWithProducts() });
         }
 
         const rows = parseCsvRows(text);
@@ -182,6 +348,6 @@ export default async function handler(req, res) {
 
         return res.status(200).json({ status: 200, source: 'sheet', config: withAdditionalProducts(config) });
     } catch (_) {
-        return res.status(200).json({ status: 200, source: 'fallback', config: DEFAULT_FORM_CONFIG });
+        return res.status(200).json({ status: 200, source: 'fallback', config: fallbackWithProducts() });
     }
 }

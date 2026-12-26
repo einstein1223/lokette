@@ -203,6 +203,14 @@
             <label for="phoneModelInput" class="block text-sm font-extrabold">Tipe HP *</label>
             <input id="phoneModelInput" type="text" maxlength="80" placeholder="Masukkan tipe HP" class="w-full bg-cream-input rounded-xl px-3 py-2.5 text-sm font-bold">
         </div>
+        <div id="variantWrap" hidden class="space-y-1">
+            <label for="variantSelect" class="block text-sm font-extrabold">Varian *</label>
+            <select id="variantSelect" class="w-full bg-cream-input rounded-xl px-3 py-2.5 text-sm font-bold"></select>
+        </div>
+        <div id="sizeWrap" hidden class="space-y-1">
+            <label for="sizeSelect" class="block text-sm font-extrabold">Size *</label>
+            <select id="sizeSelect" class="w-full bg-cream-input rounded-xl px-3 py-2.5 text-sm font-bold"></select>
+        </div>
         <div class="space-y-2">
             <p class="text-sm font-extrabold">Jumlah</p>
             <div class="inline-flex items-center rounded-xl border border-coral/25 bg-cream-field overflow-hidden">
@@ -324,7 +332,7 @@
                 const price = priceText ? parseCartOption(`Produk | ${priceText}`).price : null;
                 const dp = field.dp ? parseCartOption(`Produk | ${field.dp}`).price : null;
                 return [{ name: field.label, price, dp, image: field.image || '', qty: 0, fieldIndex,
-                    phoneModel: Boolean(field.phoneModel), models: [] }];
+                    phoneModel: Boolean(field.phoneModel), variants: field.variants || [], sizes: field.sizes || [], priceRequired: Boolean(field.priceRequired), models: [] }];
             });
         }
 
@@ -339,24 +347,28 @@
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2 mt-auto">
                 <div id="quantityControls_${index}" hidden class="ml-auto"></div>
-                <button id="quantityAdd_${index}" type="button" data-open-quantity="${index}" aria-label="Tambahkan ${escapeHtml(item.name)}" class="ml-auto rounded-full bg-coral text-white px-4 py-2 text-xs font-extrabold">Tambahkan +</button>
+                <button id="quantityAdd_${index}" type="button" data-open-quantity="${index}" aria-label="Tambahkan ${escapeHtml(item.name)}" ${item.priceRequired && item.price === null ? 'disabled' : ''} class="ml-auto rounded-full bg-coral text-white px-4 py-2 text-xs font-extrabold disabled:opacity-50">${item.priceRequired && item.price === null ? 'Menunggu harga' : 'Tambahkan +'}</button>
             </div>`;
         }
 
         let quantityDraft = null;
 
+        function hasProductModels(item) {
+            return Boolean(item.phoneModel || item.variants?.length || item.sizes?.length);
+        }
+
         function quantityCartLines() {
             return quantityItems.flatMap((item, sourceIndex) => {
                 if (!item.qty) return [];
-                if (!item.phoneModel) return [{ ...item, sourceIndex, modelIndex: null }];
+                if (!hasProductModels(item)) return [{ ...item, sourceIndex, modelIndex: null }];
                 return item.models.map((model, modelIndex) => ({
-                    ...item, name: `${item.name} (HP: ${model.name})`, qty: model.qty, sourceIndex, modelIndex
+                    ...item, name: `${item.name} (${item.phoneModel ? "HP: " : ""}${model.name})`, qty: model.qty, sourceIndex, modelIndex
                 }));
             });
         }
 
         function renderQuantitySteppers(item, index) {
-            const rows = item.phoneModel ? item.models.map((model, modelIndex) => ({
+            const rows = hasProductModels(item) ? item.models.map((model, modelIndex) => ({
                 label: model.name, qty: model.qty, modelIndex
             })) : [{ label: '', qty: item.qty, modelIndex: null }];
             return rows.map(row => `<div class="flex items-center justify-end gap-2 py-1">
@@ -372,7 +384,7 @@
         function increaseQuantityLine(index, modelIndex = null) {
             const item = quantityItems[index];
             if (!item || !item.qty || item.qty >= 999) return false;
-            if (item.phoneModel) {
+            if (hasProductModels(item)) {
                 const model = item.models[modelIndex ?? item.models.length - 1];
                 if (!model) return false;
                 model.qty++;
@@ -388,7 +400,7 @@
         function removeQuantityLine(index, modelIndex = null, one = false) {
             const item = quantityItems[index];
             if (!item || !item.qty) return false;
-            if (item.phoneModel) {
+            if (hasProductModels(item)) {
                 const pos = modelIndex ?? item.models.length - 1;
                 const model = item.models[pos];
                 if (!model) return false;
@@ -405,14 +417,23 @@
             if (!quantityDraft) return false;
             const draft = quantityDraft;
             const item = quantityItems[draft.index];
-            if (item.phoneModel) {
+            if (hasProductModels(item)) {
                 const input = document.getElementById('phoneModelInput');
-                const name = input.value.trim().replace(/\s+/g, ' ');
+                const variantName = document.getElementById('variantSelect').value;
+                const size = document.getElementById('sizeSelect').value;
+                if (!item.phoneModel && item.variants.length && !item.variants.some(variant => variant.name === variantName)) {
+                    document.getElementById('variantSelect').reportValidity(); return false;
+                }
+                if (!item.phoneModel && item.sizes.length && !item.sizes.includes(size)) {
+                    document.getElementById('sizeSelect').reportValidity(); return false;
+                }
+                const name = item.phoneModel ? input.value.trim().replace(/\s+/g, ' ') :
+                    [item.variants.length ? variantName : '', item.sizes.length ? size : ''].filter(Boolean).join(' / ');
                 if (!name) { input.reportValidity(); return false; }
                 if (draft.editing && draft.modelIndex !== null) item.models.splice(draft.modelIndex, 1);
                 const existing = item.models.find(model => model.name.toLocaleLowerCase() === name.toLocaleLowerCase());
                 if (existing) existing.qty += draft.qty;
-                else item.models.push({ name, qty: draft.qty });
+                else item.models.push({ name, qty: draft.qty, variantName, size });
                 updatePhoneCount(item);
             } else {
                 item.qty = draft.editing ? draft.qty : item.qty + draft.qty;
@@ -432,8 +453,9 @@
         function openQuantityDialog(index, editing = false, modelIndex = null) {
             const item = quantityItems[index];
             if (!item) return;
-            const model = item.phoneModel && editing ? item.models[modelIndex] : null;
-            if (item.phoneModel && editing && !model) return;
+            const model = hasProductModels(item) && editing ? item.models[modelIndex] : null;
+            if (hasProductModels(item) && editing && !model) return;
+            if (item.priceRequired && item.price === null) return showToast('Harga produk belum diatur.');
             const currentQty = model ? model.qty : item.qty;
             const max = editing ? 999 - item.qty + currentQty : 999 - item.qty;
             if (max < 1) return showToast('Jumlah maksimal 999 pcs per produk.');
@@ -441,19 +463,39 @@
             const phoneInput = document.getElementById('phoneModelInput');
             document.getElementById('phoneModelWrap').hidden = !item.phoneModel;
             phoneInput.required = Boolean(item.phoneModel);
-            phoneInput.value = model ? model.name : '';
+            phoneInput.value = item.phoneModel && model ? model.name : '';
+            const variantSelect = document.getElementById('variantSelect');
+            document.getElementById('variantWrap').hidden = !item.variants.length;
+            variantSelect.required = Boolean(item.variants.length);
+            variantSelect.innerHTML = '<option value="">Pilih varian</option>' + item.variants.map(variant =>
+                `<option value="${escapeHtml(variant.name)}">${escapeHtml(variant.name)}</option>`).join('');
+            variantSelect.value = !item.phoneModel && model ? model.variantName || '' : '';
+            const sizeSelect = document.getElementById('sizeSelect');
+            document.getElementById('sizeWrap').hidden = !item.sizes.length;
+            sizeSelect.required = Boolean(item.sizes.length);
+            sizeSelect.innerHTML = '<option value="">Pilih size</option>' + item.sizes.map(size =>
+                `<option value="${escapeHtml(size)}">${escapeHtml(size)}</option>`).join('');
+            sizeSelect.value = model?.size || '';
             document.getElementById('quantityDialogTitle').textContent = item.name;
             document.getElementById('quantityDialogPrice').textContent = item.price === null ? 'Harga belum diatur' : formatCartPrice(item.price) + ' / pcs';
             const dp = document.getElementById('quantityDialogDp');
             dp.textContent = item.dp == null ? '' : 'DP ' + formatCartPrice(item.dp) + ' / pcs';
             const image = document.getElementById('quantityDialogImage');
             image.hidden = !item.image;
-            if (item.image) { image.src = item.image; image.alt = item.name; }
+            const selectedImage = item.variants.find(variant => variant.name === variantSelect.value)?.image || item.image;
+            if (selectedImage) { image.src = selectedImage; image.alt = item.name; }
             else { image.removeAttribute('src'); image.alt = ''; }
             document.getElementById('quantityConfirmLabel').textContent = editing ? 'Simpan jumlah' : 'Tambahkan ke pesanan';
             refreshQuantityDialog();
             document.getElementById('quantityDialog').showModal();
         }
+
+        document.getElementById('variantSelect').addEventListener('change', event => {
+            if (!quantityDraft) return;
+            const item = quantityItems[quantityDraft.index];
+            const image = document.getElementById('quantityDialogImage');
+            image.src = item.variants.find(variant => variant.name === event.target.value)?.image || item.image;
+        });
 
         const quantityDialog = document.getElementById('quantityDialog');
         document.getElementById('closeQuantityDialog').addEventListener('click', () => quantityDialog.close());
@@ -514,7 +556,7 @@
                     ${quantityItems.length ? `<div class="mt-auto flex flex-wrap gap-1.5 border-t border-coral/15 pt-2 text-xs text-coral">
                         <button type="button" data-edit-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}" class="rounded-full bg-white/70 px-2.5 py-1.5">Ubah</button>
                         <button type="button" data-remove-quantity="${item.sourceIndex}" data-model-index="${item.modelIndex ?? ''}" class="rounded-full bg-white/70 px-2.5 py-1.5">Hapus</button>
-                        ${item.phoneModel && item.modelIndex === 0 ? `<button type="button" data-add-phone-model="${item.sourceIndex}" class="rounded-full bg-white/70 px-2.5 py-1.5">Tambah tipe HP</button>` : ''}
+                        ${hasProductModels(item) && item.modelIndex === 0 ? `<button type="button" data-add-phone-model="${item.sourceIndex}" class="rounded-full bg-white/70 px-2.5 py-1.5">${item.phoneModel ? "Tambah tipe HP" : "Tambah varian"}</button>` : ''}
                     </div>` : ''}
                 </div>`).join('') + '</div>' + `
                 <div class="border-t border-coral/20 pt-2 flex justify-between gap-3">
@@ -860,6 +902,8 @@
 
             const selectedCartItems = cartState ? cartState.items.filter(item => item.qty > 0) : quantityCartLines();
             if ((cartState || quantityItems.length) && !selectedCartItems.length) return showToast('Pilih minimal satu produk terlebih dahulu!');
+
+            if (selectedCartItems.some(item => item.priceRequired && item.price === null)) return showToast('Harga produk belum diatur.');
 
             const answers = {};
             let fileObj = null;
