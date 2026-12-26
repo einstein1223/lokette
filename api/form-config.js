@@ -6,10 +6,10 @@ const FORM_CONFIG_GID = process.env.FORM_CONFIG_GID || '1905786830';
 
 // Local product photos are served with the PO page.
 const ADDITIONAL_PRODUCTS = [
-    { label: 'Syall', price: '50000', dp: '28000', image: 'assets/po/syall.jpg', match: /syall/i },
-    { label: 'Kupluk Bambi', price: '95000', dp: '72000', image: 'assets/po/kuplukbambi.jpg', match: /kupluk/i },
-    { label: 'Mini Bambi Bag', price: '140000', dp: '110000', image: 'assets/po/minibambibag.jpg', match: /mini.*bambi.*bag/i },
-    { label: 'Casing HP Bambi', price: '66000', dp: '56000', image: 'assets/po/casingbambibag.jpg', match: /cas(?:e|ing).*(?:hp|phone)/i, phoneModel: true }
+    { label: 'Pashmina Bambi', price: '50000', dp: '28000', image: 'assets/po/syall.jpg', match: /syall|pashmina\s*bambi/i },
+    { label: 'Fluffy Bag Bambi', price: '140000', dp: '110000', image: 'assets/po/minibambibag.jpg', match: /mini\s*bambi\s*bag|fluffy\s*bag\s*bambi/i },
+    { label: 'Beanie Bambi', price: '95000', dp: '72000', image: 'assets/po/kuplukbambi.jpg', match: /kupluk\s*bambi|beanie\s*bambi/i },
+    { label: 'Case Bambi + Griptok', price: '66000', dp: '56000', image: 'assets/po/casingbambibag.jpg', match: /cas(?:e|ing).*(?:hp|phone)|case\s*bambi\s*\+\s*griptok/i, phoneModel: true }
 ];
 
 const LOKETTE_PRODUCTS = [
@@ -20,11 +20,11 @@ const LOKETTE_PRODUCTS = [
         "image": "assets/po/lokette-new/fluffy-shoes-coklat.webp",
         "variants": [
             {
-                "name": "Coklat",
+                "name": "Brown",
                 "image": "assets/po/lokette-new/fluffy-shoes-coklat.webp"
             },
             {
-                "name": "Hitam",
+                "name": "Black",
                 "image": "assets/po/lokette-new/fluffy-shoes-hitam.webp"
             },
             {
@@ -55,11 +55,11 @@ const LOKETTE_PRODUCTS = [
         "image": "assets/po/lokette-new/disinike-bag-coklat.webp",
         "variants": [
             {
-                "name": "Coklat",
+                "name": "Brown",
                 "image": "assets/po/lokette-new/disinike-bag-coklat.webp"
             },
             {
-                "name": "Hitam",
+                "name": "Black",
                 "image": "assets/po/lokette-new/disinike-bag-hitam.webp"
             }
         ],
@@ -73,7 +73,7 @@ const LOKETTE_PRODUCTS = [
         "image": "assets/po/lokette-new/makeup-pouch-mirror-ungu.webp",
         "variants": [
             {
-                "name": "Ungu",
+                "name": "Purple",
                 "image": "assets/po/lokette-new/makeup-pouch-mirror-ungu.webp"
             },
             {
@@ -85,11 +85,11 @@ const LOKETTE_PRODUCTS = [
                 "image": "assets/po/lokette-new/makeup-pouch-mirror-navy.webp"
             },
             {
-                "name": "Hijau",
+                "name": "Green",
                 "image": "assets/po/lokette-new/makeup-pouch-mirror-hijau.webp"
             },
             {
-                "name": "Putih Kebiruan",
+                "name": "Bluish White",
                 "image": "assets/po/lokette-new/makeup-pouch-mirror-putih-kebiruan.webp"
             },
             {
@@ -101,7 +101,7 @@ const LOKETTE_PRODUCTS = [
                 "image": "assets/po/lokette-new/makeup-pouch-mirror-cream.webp"
             },
             {
-                "name": "Polkadot",
+                "name": "Polka Dot",
                 "image": "assets/po/lokette-new/makeup-pouch-mirror-polkadot.webp"
             }
         ],
@@ -110,7 +110,7 @@ const LOKETTE_PRODUCTS = [
     },
     {
         "label": "Hair Pin NewJeans",
-        "price": "40000",
+        "price": "25000",
         "dp": "15000",
         "image": "assets/po/lokette-new/hair-pin-newjeans.webp",
         "variants": [],
@@ -138,7 +138,7 @@ const LOKETTE_PRODUCTS = [
         "image": "assets/po/lokette-new/lily-shoulder-bag-hijau-danau.webp",
         "variants": [
             {
-                "name": "Hijau Danau",
+                "name": "Lake Green",
                 "image": "assets/po/lokette-new/lily-shoulder-bag-hijau-danau.webp"
             },
             {
@@ -146,7 +146,7 @@ const LOKETTE_PRODUCTS = [
                 "image": "assets/po/lokette-new/lily-shoulder-bag-putih.webp"
             },
             {
-                "name": "Biru",
+                "name": "Blue",
                 "image": "assets/po/lokette-new/lily-shoulder-bag-biru.webp"
             },
             {
@@ -154,7 +154,7 @@ const LOKETTE_PRODUCTS = [
                 "image": "assets/po/lokette-new/lily-shoulder-bag-pink.webp"
             },
             {
-                "name": "Ungu",
+                "name": "Purple",
                 "image": "assets/po/lokette-new/lily-shoulder-bag-ungu.webp"
             }
         ],
@@ -181,6 +181,9 @@ function withAdditionalProducts(config) {
         const existing = fields.findIndex(field => field.type === 'qty' && (product.match
             ? product.match.test(field.label) : field.label.toLowerCase() === product.label.toLowerCase()));
         if (existing >= 0) {
+            if (ADDITIONAL_PRODUCTS.includes(product)) fields[existing] = {
+                ...fields[existing], label: product.label, image: fields[existing].image || product.image
+            };
             if (product.phoneModel) fields[existing] = { ...fields[existing], phoneModel: true };
             if (product.priceRequired) fields[existing] = { ...fields[existing], image: product.image,
                 options: [product.price], dp: product.dp, variants: product.variants, sizes: product.sizes, priceRequired: true };
