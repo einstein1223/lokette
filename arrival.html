@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arrival &amp; Testimoni — Lokette GO</title>
+    <title>Arrival INA &amp; Testimoni Customer — Lokette GO</title>
     <link rel="preconnect" href="https://cdn.tailwindcss.com">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
     </style>
 </head>
 <body class="min-h-screen text-[#3E3A37]">
-    <header class="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-4 pb-2 pt-4">
+    <header class="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-4 pb-2 pt-4">
         <a href="index.html" class="inline-flex items-center" aria-label="Lokette, kembali ke beranda">
             <img src="logo_lokette_hd.png" alt="Logo Lokette" class="h-8 w-auto object-contain">
         </a>
@@ -24,37 +24,149 @@
         </a>
     </header>
 
-    <main class="mx-auto w-full max-w-2xl space-y-4 px-4 pb-12 pt-3">
+    <main class="mx-auto w-full max-w-4xl space-y-5 px-4 pb-14 pt-3">
+        <!-- Hero Card -->
         <section class="space-y-3 rounded-3xl border-t-8 border-[#F0645A] bg-white p-5 shadow-[0_12px_30px_-5px_rgba(205,160,125,.22)] sm:p-7" aria-labelledby="pageTitle">
-            <span class="inline-flex rounded-full bg-[#F0645A]/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#F0645A]">Cerita dari Lokette</span>
-            <h1 id="pageTitle" class="font-logo text-2xl font-bold leading-tight sm:text-3xl">Arrival &amp; Testimoni</h1>
-            <p class="text-sm font-semibold leading-relaxed text-[#3E3A37]/70">Dokumentasi barang yang sudah tiba dan cerita dari pembeli Lokette akan dikumpulkan di sini.</p>
+            <span class="inline-flex rounded-full bg-[#F0645A]/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#F0645A]">Dokumentasi Lokette GO</span>
+            <h1 id="pageTitle" class="font-logo text-2xl font-bold leading-tight sm:text-3xl">Arrival INA &amp; Testimoni Customer</h1>
+            <p class="text-sm font-semibold leading-relaxed text-[#3E3A37]/70">Dokumentasi paket yang sudah mendarat di Indonesia (Arrival INA) dan foto testimoni asli dari customer Lokette.</p>
+
+            <!-- Filter Tabs -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="filterGallery('all')" data-tab="all" class="gallery-tab-btn rounded-full bg-[#F0645A] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-colors cursor-pointer">
+                    Semua (24)
+                </button>
+                <button type="button" onclick="filterGallery('arrival')" data-tab="arrival" class="gallery-tab-btn rounded-full border border-[#F0645A]/20 bg-[#F8EFE6] px-4 py-2 text-xs font-extrabold text-[#3E3A37] transition-colors hover:text-[#F0645A] cursor-pointer">
+                    📦 Arrival INA (12)
+                </button>
+                <button type="button" onclick="filterGallery('testimoni')" data-tab="testimoni" class="gallery-tab-btn rounded-full border border-[#F0645A]/20 bg-[#F8EFE6] px-4 py-2 text-xs font-extrabold text-[#3E3A37] transition-colors hover:text-[#F0645A] cursor-pointer">
+                    💬 Testimoni Customer (12)
+                </button>
+            </div>
         </section>
 
-        <div class="grid gap-3 sm:grid-cols-2">
-            <section class="space-y-3 rounded-3xl border border-[#F0645A]/10 bg-white p-5 shadow-sm" aria-labelledby="arrivalTitle">
-                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F9D367]/35 text-xl" aria-hidden="true">📦</div>
-                <div class="space-y-1.5">
-                    <h2 id="arrivalTitle" class="font-logo text-lg font-bold">Arrival terbaru</h2>
-                    <p class="text-sm font-semibold leading-relaxed text-[#3E3A37]/65">Foto paket dan barang yang sudah tiba akan ditampilkan di bagian ini.</p>
+        <!-- Section 1: Arrival INA -->
+        <section id="sectionArrival" class="space-y-3 rounded-3xl border border-[#F0645A]/10 bg-white p-4 sm:p-6 shadow-sm" aria-labelledby="arrivalTitle">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F9D367]/35 text-lg" aria-hidden="true">📦</div>
+                    <div>
+                        <h2 id="arrivalTitle" class="font-logo text-lg sm:text-xl font-bold">Arrival INA</h2>
+                        <p class="text-xs font-semibold text-[#3E3A37]/65">Foto paket &amp; barang PO yang sudah tiba di Indonesia</p>
+                    </div>
                 </div>
-                <div class="flex min-h-32 items-center justify-center rounded-2xl border-2 border-dashed border-[#F0645A]/25 bg-[#F8EFE6]/70 px-4 text-center text-xs font-extrabold text-[#3E3A37]/50">Dokumentasi arrival akan ditambahkan</div>
-            </section>
+                <span class="rounded-full bg-blue-100 px-3 py-1 text-[11px] font-extrabold text-blue-700">12 Foto</span>
+            </div>
+            <div id="arrivalGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </section>
 
-            <section class="space-y-3 rounded-3xl border border-[#F0645A]/10 bg-white p-5 shadow-sm" aria-labelledby="testimoniTitle">
-                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F0645A]/10 text-xl" aria-hidden="true">💬</div>
-                <div class="space-y-1.5">
-                    <h2 id="testimoniTitle" class="font-logo text-lg font-bold">Testimoni pembeli</h2>
-                    <p class="text-sm font-semibold leading-relaxed text-[#3E3A37]/65">Review dan pengalaman belanja pembeli akan ditambahkan di sini.</p>
+        <!-- Section 2: Testimoni Customer -->
+        <section id="sectionTestimoni" class="space-y-3 rounded-3xl border border-[#F0645A]/10 bg-white p-4 sm:p-6 shadow-sm" aria-labelledby="testimoniTitle">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F0645A]/10 text-lg" aria-hidden="true">💬</div>
+                    <div>
+                        <h2 id="testimoniTitle" class="font-logo text-lg sm:text-xl font-bold">Testimoni Customer</h2>
+                        <p class="text-xs font-semibold text-[#3E3A37]/65">Review &amp; foto paket yang sudah diterima customer</p>
+                    </div>
                 </div>
-                <div class="flex min-h-32 items-center justify-center rounded-2xl border-2 border-dashed border-[#F0645A]/25 bg-[#F8EFE6]/70 px-4 text-center text-xs font-extrabold text-[#3E3A37]/50">Cerita pembeli akan ditambahkan</div>
-            </section>
-        </div>
+                <span class="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-extrabold text-emerald-700">12 Foto</span>
+            </div>
+            <div id="testimoniGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </section>
 
         <a href="po.html" class="flex items-center justify-between gap-3 rounded-2xl bg-[#F0645A] px-5 py-4 text-sm font-extrabold text-white shadow-lg shadow-[#F0645A]/20 transition-colors hover:bg-[#D95046]">
             <span>Lihat produk di Form PO</span>
             <svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
     </main>
+
+    <!-- Lightbox Preview Foto -->
+    <div id="galleryLightbox" onclick="if(event.target===this) closeGalleryLightbox()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <span id="lightboxBadge" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#F0645A]/15 text-[#F0645A]">Arrival INA</span>
+                <button type="button" onclick="closeGalleryLightbox()" class="text-[#3E3A37]/60 hover:text-[#F0645A] text-lg font-extrabold px-2 cursor-pointer">✕</button>
+            </div>
+            <img id="lightboxImg" src="" alt="Preview" class="w-full max-h-[70vh] object-contain rounded-2xl bg-[#F8EFE6]">
+            <p id="lightboxCaption" class="text-xs sm:text-sm font-extrabold text-[#3E3A37] text-center"></p>
+        </div>
+    </div>
+
+    <script>
+        const arrivalPhotos = Array.from({ length: 12 }, (_, i) => ({
+            badge: 'Arrival INA',
+            title: `Arrival INA #${i + 1}`,
+            sub: 'Paket mendarat di Indonesia',
+            src: `assets/arrival/arrival-${i + 1}.jpg`,
+            icon: '📦',
+            badgeClass: 'bg-blue-100 text-blue-700'
+        }));
+
+        const testimoniPhotos = Array.from({ length: 12 }, (_, i) => ({
+            badge: 'Testimoni Customer',
+            title: `Testimoni Customer #${i + 1}`,
+            sub: 'Review & foto paket diterima',
+            src: `assets/testimoni/testimoni-${i + 1}.jpg`,
+            icon: '💬',
+            badgeClass: 'bg-emerald-100 text-emerald-700'
+        }));
+
+        function buildCards(items) {
+            return items.map(item => `
+                <div class="rounded-2xl border border-[#F0645A]/10 bg-[#FFFDFA] p-2 shadow-sm flex flex-col gap-1.5 transition-transform hover:-translate-y-0.5">
+                    <div class="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#F8EFE6] flex flex-col items-center justify-center text-center">
+                        <img
+                            src="${item.src}"
+                            alt="${item.title}"
+                            loading="lazy"
+                            onclick="openGalleryLightbox('${item.src}', '${item.badge}', '${item.title}')"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                            class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
+                        />
+                        <div class="hidden p-3 flex flex-col items-center justify-center text-[#3E3A37]/50">
+                            <span class="text-2xl mb-1">${item.icon}</span>
+                            <p class="text-[11px] font-extrabold text-[#3E3A37]/75">${item.title}</p>
+                            <p class="text-[10px] font-semibold mt-0.5">${item.sub}</p>
+                        </div>
+                        <span class="absolute top-2 left-2 text-[9.5px] font-extrabold px-2 py-0.5 rounded-full shadow-2xs ${item.badgeClass}">
+                            ${item.icon} ${item.badge}
+                        </span>
+                    </div>
+                    <div class="px-1 pb-0.5">
+                        <p class="text-xs font-extrabold text-[#3E3A37] truncate">${item.title}</p>
+                        <p class="text-[10px] font-semibold text-[#3E3A37]/60 truncate">${item.sub}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterGallery(tab) {
+            document.querySelectorAll('.gallery-tab-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-tab') === tab;
+                btn.className = isActive
+                    ? 'gallery-tab-btn rounded-full bg-[#F0645A] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-colors cursor-pointer'
+                    : 'gallery-tab-btn rounded-full border border-[#F0645A]/20 bg-[#F8EFE6] px-4 py-2 text-xs font-extrabold text-[#3E3A37] transition-colors hover:text-[#F0645A] cursor-pointer';
+            });
+            document.getElementById('sectionArrival').classList.toggle('hidden', tab === 'testimoni');
+            document.getElementById('sectionTestimoni').classList.toggle('hidden', tab === 'arrival');
+        }
+
+        function openGalleryLightbox(src, badge, title) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxBadge').textContent = badge;
+            document.getElementById('lightboxCaption').textContent = title;
+            document.getElementById('galleryLightbox').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGalleryLightbox() {
+            document.getElementById('galleryLightbox').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('arrivalGrid').innerHTML = buildCards(arrivalPhotos);
+        document.getElementById('testimoniGrid').innerHTML = buildCards(testimoniPhotos);
+    </script>
 </body>
 </html>
