@@ -34,13 +34,13 @@
             <!-- Filter Tabs -->
             <div class="flex flex-wrap items-center gap-2 pt-1">
                 <button type="button" onclick="filterGallery('all')" data-tab="all" class="gallery-tab-btn rounded-full bg-[#F0645A] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-colors cursor-pointer">
-                    Semua (24)
+                    Semua (<span id="countAll">0</span>)
                 </button>
                 <button type="button" onclick="filterGallery('arrival')" data-tab="arrival" class="gallery-tab-btn rounded-full border border-[#F0645A]/20 bg-[#F8EFE6] px-4 py-2 text-xs font-extrabold text-[#3E3A37] transition-colors hover:text-[#F0645A] cursor-pointer">
-                    📦 Arrival INA (12)
+                    📦 Arrival INA (<span id="countArrivalTab">0</span>)
                 </button>
                 <button type="button" onclick="filterGallery('testimoni')" data-tab="testimoni" class="gallery-tab-btn rounded-full border border-[#F0645A]/20 bg-[#F8EFE6] px-4 py-2 text-xs font-extrabold text-[#3E3A37] transition-colors hover:text-[#F0645A] cursor-pointer">
-                    💬 Testimoni Customer (12)
+                    💬 Testimoni Customer (<span id="countTestimoniTab">0</span>)
                 </button>
             </div>
         </section>
@@ -55,7 +55,7 @@
                         <p class="text-xs font-semibold text-[#3E3A37]/65">Foto paket &amp; barang PO yang sudah tiba di Indonesia</p>
                     </div>
                 </div>
-                <span class="rounded-full bg-blue-100 px-3 py-1 text-[11px] font-extrabold text-blue-700">12 Foto</span>
+                <span id="arrivalCountBadge" class="rounded-full bg-blue-100 px-3 py-1 text-[11px] font-extrabold text-blue-700">6 Foto</span>
             </div>
             <div id="arrivalGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
         </section>
@@ -70,7 +70,7 @@
                         <p class="text-xs font-semibold text-[#3E3A37]/65">Review &amp; foto paket yang sudah diterima customer</p>
                     </div>
                 </div>
-                <span class="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-extrabold text-emerald-700">12 Foto</span>
+                <span id="testimoniCountBadge" class="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-extrabold text-emerald-700">0 Foto</span>
             </div>
             <div id="testimoniGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
         </section>
@@ -94,51 +94,76 @@
     </div>
 
     <script>
-        const arrivalPhotos = Array.from({ length: 12 }, (_, i) => ({
-            badge: 'Arrival INA',
-            title: `Arrival INA #${i + 1}`,
-            sub: 'Paket mendarat di Indonesia',
-            src: `assets/arrival/arrival-${i + 1}.jpg`,
-            icon: '📦',
-            badgeClass: 'bg-blue-100 text-blue-700'
-        }));
+        const DEFAULT_ITEMS = [
+            { category: 'Arrival INA', title: 'Sendal Bear B1G1', sub: 'Sudah tiba di Indonesia', src: 'assets/arrival/arrival-1.jpg' },
+            { category: 'Arrival INA', title: 'Piyama Qiao Yun Er', sub: 'Sudah tiba di Indonesia', src: 'assets/arrival/arrival-2.jpg' },
+            { category: 'Arrival INA', title: 'Backpack Norvincy Star', sub: 'Sudah tiba di Indonesia', src: 'assets/arrival/arrival-3.jpg' },
+            { category: 'Arrival INA', title: 'Doll Yoongi', sub: 'Sudah tiba di Indonesia', src: 'assets/arrival/arrival-4.jpg' },
+            { category: 'Arrival INA', title: 'Languid Park Denim & Shirt', sub: 'Sudah tiba di Indonesia', src: 'assets/arrival/arrival-5.jpg' },
+            { category: 'Arrival INA', title: 'Doll Jimin', sub: 'Sudah tiba di Indonesia', src: 'assets/arrival/arrival-6.jpg' }
+        ];
 
-        const testimoniPhotos = Array.from({ length: 12 }, (_, i) => ({
-            badge: 'Testimoni Customer',
-            title: `Testimoni Customer #${i + 1}`,
-            sub: 'Review & foto paket diterima',
-            src: `assets/testimoni/testimoni-${i + 1}.jpg`,
-            icon: '💬',
-            badgeClass: 'bg-emerald-100 text-emerald-700'
-        }));
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
 
-        function buildCards(items) {
+        function buildCards(items, isTestimoni) {
+            if (!items || items.length === 0) {
+                return `
+                    <div class="col-span-full flex min-h-28 items-center justify-center rounded-2xl border-2 border-dashed border-[#F0645A]/25 bg-[#F8EFE6]/70 px-4 text-center text-xs font-extrabold text-[#3E3A37]/55">
+                        ${isTestimoni ? 'Tambahkan baris Testimoni Customer di tab ArrivalTestimoni Spreadsheet untuk menampilkan foto di sini.' : 'Tambahkan baris Arrival INA di tab ArrivalTestimoni Spreadsheet.'}
+                    </div>
+                `;
+            }
+
+            const badgeText = isTestimoni ? 'Testimoni Customer' : 'Arrival INA';
+            const icon = isTestimoni ? '💬' : '📦';
+            const badgeClass = isTestimoni ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700';
+
             return items.map(item => `
                 <div class="rounded-2xl border border-[#F0645A]/10 bg-[#FFFDFA] p-2 shadow-sm flex flex-col gap-1.5 transition-transform hover:-translate-y-0.5">
                     <div class="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#F8EFE6] flex flex-col items-center justify-center text-center">
-                        <img
-                            src="${item.src}"
-                            alt="${item.title}"
-                            loading="lazy"
-                            onclick="openGalleryLightbox('${item.src}', '${item.badge}', '${item.title}')"
-                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
-                            class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
-                        />
-                        <div class="hidden p-3 flex flex-col items-center justify-center text-[#3E3A37]/50">
-                            <span class="text-2xl mb-1">${item.icon}</span>
-                            <p class="text-[11px] font-extrabold text-[#3E3A37]/75">${item.title}</p>
-                            <p class="text-[10px] font-semibold mt-0.5">${item.sub}</p>
+                        ${item.src ? `
+                            <img
+                                src="${escapeHtml(item.src)}"
+                                alt="${escapeHtml(item.title)}"
+                                loading="lazy"
+                                onclick="openGalleryLightbox('${escapeHtml(item.src)}', '${badgeText}', '${escapeHtml(item.title)}')"
+                                onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                                class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
+                            />
+                        ` : ''}
+                        <div class="${item.src ? 'hidden ' : ''}p-3 flex flex-col items-center justify-center text-[#3E3A37]/50">
+                            <span class="text-2xl mb-1">${icon}</span>
+                            <p class="text-[11px] font-extrabold text-[#3E3A37]/75">${escapeHtml(item.title)}</p>
+                            <p class="text-[10px] font-semibold mt-0.5">${escapeHtml(item.sub)}</p>
                         </div>
-                        <span class="absolute top-2 left-2 text-[9.5px] font-extrabold px-2 py-0.5 rounded-full shadow-2xs ${item.badgeClass}">
-                            ${item.icon} ${item.badge}
+                        <span class="absolute top-2 left-2 text-[9.5px] font-extrabold px-2 py-0.5 rounded-full shadow-2xs ${badgeClass}">
+                            ${icon} ${badgeText}
                         </span>
                     </div>
                     <div class="px-1 pb-0.5">
-                        <p class="text-xs font-extrabold text-[#3E3A37] truncate">${item.title}</p>
-                        <p class="text-[10px] font-semibold text-[#3E3A37]/60 truncate">${item.sub}</p>
+                        <p class="text-xs font-extrabold text-[#3E3A37] truncate">${escapeHtml(item.title)}</p>
+                        <p class="text-[10px] font-semibold text-[#3E3A37]/60 truncate">${escapeHtml(item.sub)}</p>
                     </div>
                 </div>
             `).join('');
+        }
+
+        function renderAll(items) {
+            const arrivals = items.filter(it => !String(it.category || '').toLowerCase().includes('testimoni'));
+            const testimonis = items.filter(it => String(it.category || '').toLowerCase().includes('testimoni'));
+
+            document.getElementById('countAll').textContent = items.length;
+            document.getElementById('countArrivalTab').textContent = arrivals.length;
+            document.getElementById('countTestimoniTab').textContent = testimonis.length;
+            document.getElementById('arrivalCountBadge').textContent = `${arrivals.length} Foto`;
+            document.getElementById('testimoniCountBadge').textContent = `${testimonis.length} Foto`;
+
+            document.getElementById('arrivalGrid').innerHTML = buildCards(arrivals, false);
+            document.getElementById('testimoniGrid').innerHTML = buildCards(testimonis, true);
         }
 
         function filterGallery(tab) {
@@ -165,8 +190,19 @@
             document.body.style.overflow = '';
         }
 
-        document.getElementById('arrivalGrid').innerHTML = buildCards(arrivalPhotos);
-        document.getElementById('testimoniGrid').innerHTML = buildCards(testimoniPhotos);
+        async function loadGalleryFromSheet() {
+            renderAll(DEFAULT_ITEMS);
+            try {
+                const resp = await fetch(`api/arrival-gallery?_t=${Date.now()}`, { cache: 'no-store' });
+                if (!resp.ok) return;
+                const json = await resp.json().catch(() => null);
+                if (json && Array.isArray(json.items) && json.items.length > 0) {
+                    renderAll(json.items);
+                }
+            } catch (_) {}
+        }
+
+        loadGalleryFromSheet();
     </script>
 </body>
 </html>
