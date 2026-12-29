@@ -6,8 +6,13 @@
  * 2. Database Batch PO (Tab "BatchPO") untuk Mode Admin (klik logo 3x)
  */
 
+const TARGET_SPREADSHEET_ID = '1LA-ecDAWg2-jOnnK7w1rQqLzRHXhvuHEPyy8ZfwKjDM';
 const DRIVE_FOLDER_NAME = 'Bukti Transfer PO Lokette';
 const BATCH_SHEET_NAME = 'BatchPO';
+
+function getTargetSpreadsheet() {
+  return SpreadsheetApp.openById(TARGET_SPREADSHEET_ID);
+}
 
 const DEFAULT_BATCH_PO = [
   { id: 5, title: 'Backpack Norvincy', category: 'Bags & Essentials', status: 'Out of Delivery', desc: 'Tas ransel fungsional dan stylish dari brand Norvincy. Paket sedang dalam pengantaran ke customer.' },
@@ -18,7 +23,7 @@ const DEFAULT_BATCH_PO = [
 ];
 
 function getOrCreateBatchSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getTargetSpreadsheet();
   let sheet = ss.getSheetByName(BATCH_SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(BATCH_SHEET_NAME);
@@ -99,7 +104,7 @@ function doPost(e) {
     }
 
     // 3. Simpan Form PO Customer (Setiap Produk di Kolom/Kotak Tersendiri)
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTargetSpreadsheet();
     let sheet = ss.getSheetByName('OrderPO');
     if (!sheet) {
       sheet = ss.insertSheet('OrderPO');
