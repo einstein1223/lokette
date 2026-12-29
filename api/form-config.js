@@ -109,10 +109,19 @@ const LOKETTE_PRODUCTS = [
         "priceRequired": true
     },
     {
-        "label": "Hair Pin NewJeans",
-        "price": "25000",
-        "dp": "15000",
-        "image": "assets/po/optimized/lokette-new/hair-pin-newjeans.webp",
+        "label": "Polka Pixel Long Sleeve",
+        "price": "85000",
+        "dp": "60000",
+        "image": "assets/po/optimized/lokette-new/polka-pixel-long-sleeve.webp",
+        "variants": [],
+        "sizes": [],
+        "priceRequired": true
+    },
+    {
+        "label": "Plush House Bag",
+        "price": "50000",
+        "dp": "28000",
+        "image": "assets/po/optimized/lokette-new/plush-house-bag.webp",
         "variants": [],
         "sizes": [],
         "priceRequired": true
