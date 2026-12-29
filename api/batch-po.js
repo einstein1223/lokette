@@ -1,6 +1,6 @@
 // Vercel Serverless Function: Database Batch PO (Google Spreadsheet Tab "BatchPO" + Apps Script)
 const RESI_SHEET_ID = process.env.RESI_SHEET_ID || '1LA-ecDAWg2-jOnnK7w1rQqLzRHXhvuHEPyy8ZfwKjDM';
-const WEBHOOK_URL = process.env.GOOGLE_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbxiwQoP8KSzAho67OfFPhvRBDNTNIX7J5jhlj40a-YGM7rPPSMrYDvMnxUvRjRiyqrW/exec';
+const WEBHOOK_URL = process.env.GOOGLE_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbydz1Uo3q7yrHDer5ZP8otbaWM25TmVNcoSukxteygQTvcEwY8Cj7TJs-NIxN1hCZkD/exec';
 const VALID_PINS = ['admin123', 'lokette123', 'adminlokette', '123456'];
 
 function parseCsvLine(line) {

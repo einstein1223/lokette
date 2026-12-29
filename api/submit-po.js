@@ -56,7 +56,7 @@ export default async function handler(req, res) {
             });
         }
 
-        const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbxiwQoP8KSzAho67OfFPhvRBDNTNIX7J5jhlj40a-YGM7rPPSMrYDvMnxUvRjRiyqrW/exec';
+        const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbydz1Uo3q7yrHDer5ZP8otbaWM25TmVNcoSukxteygQTvcEwY8Cj7TJs-NIxN1hCZkD/exec';
         const submittedAt = new Date().toISOString();
 
         if (!webhookUrl) {
