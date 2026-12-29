@@ -81,6 +81,7 @@ export default async function handler(req, res) {
                 hp,
                 qty,
                 payment,
+                answers: answers || {},
                 buktiBase64,
                 buktiName,
                 buktiType

@@ -98,16 +98,11 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    // 3. Simpan Form PO Customer
+    // 3. Simpan Form PO Customer (Setiap Produk di Kolom/Kotak Tersendiri)
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getSheets()[0];
-
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow([
-        'Timestamp', 'Nama', '@ Username Twitter', 'No. HP',
-        'PINK BAMBI BAG', 'Pembayaran Via', 'Link Bukti Transfer', 'Status'
-      ]);
-      sheet.getRange(1, 1, 1, 8).setFontWeight('bold');
+    let sheet = ss.getSheetByName('OrderPO');
+    if (!sheet) {
+      sheet = ss.insertSheet('OrderPO');
     }
 
     let fileUrl = '-';
@@ -129,17 +124,47 @@ function doPost(e) {
     }
 
     const nowWib = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');
+    const answers = (data.answers && typeof data.answers === 'object') ? data.answers : {};
 
-    sheet.appendRow([
-      nowWib,
-      data.nama || '',
-      data.twitter || '',
-      "'" + (data.hp || ''),
-      data.qty || '-',
-      data.payment || '',
-      fileUrl,
-      'Menunggu Verifikasi'
-    ]);
+    // Susun map semua kolom untuk baris ini
+    const rowMap = {
+      'Timestamp': nowWib,
+      'Nama': data.nama || '',
+      '@ Username Twitter': data.twitter || '',
+      'No. HP': "'" + (data.hp || ''),
+      'Pembayaran Via': data.payment || '',
+      'Link Bukti Transfer': fileUrl,
+      'Status': 'Menunggu Verifikasi'
+    };
+
+    Object.keys(answers).forEach(key => {
+      if (!key || key === 'Bukti Transfer' || key === 'Rincian Produk') return;
+      const val = answers[key];
+      if (key === 'No. HP' && val) {
+        rowMap[key] = "'" + val;
+      } else {
+        rowMap[key] = val;
+      }
+    });
+
+    // Pastikan semua header ada di Baris 1 (otomatis tambah kolom jika ada produk baru)
+    let headers = [];
+    if (sheet.getLastRow() === 0) {
+      headers = Object.keys(rowMap);
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    } else {
+      const lastCol = Math.max(1, sheet.getLastColumn());
+      headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+      Object.keys(rowMap).forEach(k => {
+        if (headers.indexOf(k) === -1) {
+          headers.push(k);
+          sheet.getRange(1, headers.length).setValue(k).setFontWeight('bold');
+        }
+      });
+    }
+
+    const rowValues = headers.map(h => (rowMap[h] !== undefined ? rowMap[h] : ''));
+    sheet.appendRow(rowValues);
 
     return ContentService
       .createTextOutput(JSON.stringify({ status: 'success', fileUrl: fileUrl }))
